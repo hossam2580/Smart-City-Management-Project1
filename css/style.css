@@ -1,0 +1,151 @@
+/* ===== style.css — التنسيقات المشتركة لكل الصفحات ===== */
+
+:root {
+  --navy: #0B1F3A;
+  --navy-soft: #142B4D;
+  --cyan: #00C2FF;
+  --green: #00E0A4;
+  --orange: #FF7A45;
+  --gray: #F4F7FB;
+  --white: #FFFFFF;
+  --text: #1A2B42;
+  --text-muted: #6B7A8F;
+  --border: #E3EAF2;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(11, 31, 58, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  background: var(--gray);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; cursor: pointer; border: none; }
+
+/* ===== الحاوية ===== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== الهيدر المشترك ===== */
+.header {
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cyan), var(--green));
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  font-weight: 900;
+  font-size: 1rem;
+}
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a { color: rgba(255,255,255,0.75); font-size: 0.95rem; transition: color 0.2s; }
+.nav a:hover { color: var(--cyan); }
+.nav-cta {
+  background: var(--cyan);
+  color: var(--navy) !important;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.nav-cta:hover { background: var(--green); color: var(--navy) !important; }
+.back-link { color: rgba(255,255,255,0.7); font-size: 0.9rem; transition: color 0.2s; }
+.back-link:hover { color: var(--cyan); }
+
+/* ===== الأزرار ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.btn-primary { background: var(--cyan); color: var(--navy); }
+.btn-primary:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,194,255,0.3); }
+.btn-ghost { background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,0.25); }
+.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-solid { padding: 11px 22px; border-radius: 10px; background: var(--navy); color: var(--white); font-weight: 600; font-size: 0.95rem; transition: all 0.2s; }
+.btn-solid:hover { background: var(--cyan); color: var(--navy); }
+.btn-outline { padding: 11px 22px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--navy); font-weight: 600; font-size: 0.95rem; transition: all 0.2s; }
+.btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* ===== البطاقات ===== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 24px;
+}
+
+/* ===== الشارات (Badges) ===== */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-new      { background: rgba(255,122,69,0.12); color: #C24E1B; }
+.badge-progress { background: rgba(0,194,255,0.12);  color: #0088B3; }
+.badge-closed   { background: rgba(0,224,164,0.12);  color: #009368; }
+
+.prio {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.prio-high { background: rgba(255,122,69,0.15); color: #C24E1B; }
+.prio-med  { background: rgba(11,31,58,0.08);   color: var(--navy); }
+.prio-low  { background: rgba(0,224,164,0.12);  color: #009368; }
+
+/* ===== استجابة الجوال ===== */
+@media (max-width: 768px) {
+  .nav a:not(.nav-cta) { display: none; }
+  .header-inner { height: 60px; }
+}
