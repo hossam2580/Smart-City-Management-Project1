@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أرسل بلاغ — CITY OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .page { max-width: 680px; margin: 0 auto; padding: 40px 24px 80px; }
+    .page-head { text-align: center; margin-bottom: 32px; }
+    .page-head h1 { font-size: clamp(1.5rem, 4vw, 2rem); color: var(--navy); margin-bottom: 8px; }
+    .page-head p { color: var(--text-muted); font-size: 1rem; }
+    .card { padding: 32px; }
+    
+    .field { margin-bottom: 24px; }
+    .field label { display: block; font-weight: 600; color: var(--navy); font-size: 0.95rem; margin-bottom: 8px; }
+    .field label .req { color: var(--orange); }
+    .field input[type="text"], .field textarea, .field select { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; color: var(--text); background: var(--gray); transition: border-color 0.2s, background 0.2s; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--cyan); background: var(--white); }
+    .field textarea { resize: vertical; min-height: 100px; }
+    
+    .upload-area { border: 2px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--gray); }
+    .upload-area:hover { border-color: var(--cyan); background: rgba(0,194,255,0.04); }
+    .upload-area .upload-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .upload-area .upload-text { color: var(--text-muted); font-size: 0.9rem; }
+    .upload-area .upload-text strong { color: var(--cyan); }
+    .upload-area input[type="file"] { display: none; }
+    
+    .map-box { position: relative; width: min(100%, 440px); margin-inline: auto; aspect-ratio: 1 / 1; touch-action: manipulation; border-radius: 14px; overflow: hidden; background: #0a1c2b; border: 1px solid var(--border); cursor: crosshair; box-shadow: 0 6px 24px rgba(11,31,58,.18); }
+    .map-box { min-height: 340px; } .map-box canvas { outline: none; }
+    .map-caption { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--gray); color: var(--text-muted); font-size: .9rem; }
+    .map-caption.picked { background: rgba(0,224,164,.12); color: var(--navy); font-weight: 600; }
+    .map-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .78rem; color: var(--text-muted); }
+    .map-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; }
+    
+    .submit-btn { width: 100%; padding: 15px; border-radius: 10px; background: var(--cyan); color: var(--navy); font-weight: 700; font-size: 1.05rem; transition: all 0.2s; margin-top: 8px; }
+    .submit-btn:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,194,255,0.3); }
+    
+    .success { display: none; text-align: center; padding: 20px 0; }
+    .success.show { display: block; }
+    .success-icon { width: 72px; height: 72px; border-radius: 50%; background: rgba(0,224,164,0.15); color: var(--green); display: grid; place-items: center; font-size: 2.2rem; margin: 0 auto 20px; animation: pop 0.4s ease; }
+    @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .success h2 { color: var(--navy); font-size: 1.4rem; margin-bottom: 8px; }
+    .success p { color: var(--text-muted); margin-bottom: 20px; }
+    .ticket { background: var(--gray); border: 1.5px dashed var(--border); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+    .ticket-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+    .ticket-id { font-size: 1.6rem; font-weight: 800; color: var(--navy); letter-spacing: 1px; }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    
+    @media (max-width: 600px) { .card { padding: 24px 18px; } .page { padding: 28px 16px 60px; } }
+  </style>
+<link rel="stylesheet" href="css/maplibre-gl.css"/>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS</a>
+      <span style="display:flex;gap:18px;align-items:center;"><a href="about.html" class="back-link">حول</a><a href="index.html" class="back-link">→ العودة للرئيسية</a></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="formView">
+      <div class="page-head">
+        <h1>أرسل بلاغاً</h1>
+        <p>صورة + موقع + وصف قصير — أقل من 30 ثانية</p>
+      </div>
+
+      <div class="card">
+        <form id="reportForm">
+          <div class="field">
+            <label>الموقع <span class="req">*</span></label>
+            <div class="map-box" id="mapBox"></div>
+            <div class="map-caption" id="mapCaption">📍 اضغط على موقع المشكلة في خريطة المدينة</div>
+            <div class="map-legend"><span><i style="background:#ff3b30"></i>أولوية عالية</span><span><i style="background:#ffb02e"></i>متوسطة</span><span><i style="background:#35d07f"></i>منخفضة</span><span>• النقاط الملوّنة بلاغات الآخرين المفتوحة</span></div>
+          </div>
+
+          <div class="field">
+            <label for="category">نوع البلاغ <span class="req">*</span></label>
+            <select id="category" required>
+              <option value="">اختر النوع…</option>
+              <option value="النظافة">نظافة / مخلفات</option>
+              <option value="الإنارة">إنارة / أعمدة</option>
+              <option value="الطرق">طرق / حفر</option>
+              <option value="المياه">مياه / تسرب</option>
+              <option value="الحدائق">حدائق / أشجار</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="description">وصف البلاغ <span class="req">*</span></label>
+            <textarea id="description" maxlength="500" placeholder="مثال: حاوية ممتلئة أمام المدرسة…" required></textarea>
+          </div>
+
+          <div class="field">
+            <label>صورة (اختياري)</label>
+            <label class="upload-area" for="photoInput">
+              <div class="upload-icon">📷</div>
+              <div class="upload-text" id="uploadText"><strong>اضغط لرفع صورة</strong> أو اسحبها هنا</div>
+              <input type="file" id="photoInput" accept="image/*" />
+            </label>
+          </div>
+
+          <button type="submit" class="submit-btn">أرسل البلاغ ←</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="successView" class="success">
+      <div class="success-icon">✓</div>
+      <h2>تم استلام بلاغك</h2>
+      <p>سيتم تحويله للقسم المختص ومتابعته حتى الإغلاق</p>
+      <div class="ticket">
+        <div class="ticket-label">رقم البلاغ</div>
+        <div class="ticket-id" id="ticketId">#1247</div>
+      </div>
+      <div id="aiBox" style="display:none;margin:18px auto 0;max-width:420px;text-align:right;background:#eef9ff;border:1px solid #bfe9fb;border-radius:12px;padding:14px 16px;font-size:.92rem;color:#14405a;line-height:1.8;"></div>
+      <div class="success-actions">
+        <a href="track.html" class="btn-solid" id="trackLink">تتبّع البلاغ</a>
+        <a href="dubai.html" class="btn-outline" id="view3dLink">🏙️ شاهد بلاغك على خريطة دبي</a>
+        <a href="report.html" class="btn-outline">إرسال بلاغ آخر</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/vendor/maplibre-gl.js"></script>
+  <script src="js/realmap.js"></script>
+  <script>
+    const form = document.getElementById('reportForm');
+    const formView = document.getElementById('formView');
+    const successView = document.getElementById('successView');
+    const mapBox = document.getElementById('mapBox');
+    const photoInput = document.getElementById('photoInput');
+    const uploadText = document.getElementById('uploadText');
+    const ticketId = document.getElementById('ticketId');
+    const trackLink = document.getElementById('trackLink');
+
+    // الخريطة هي نفس المدينة ثلاثية الأبعاد (نفس الشوارع والأحياء) — والنقطة المختارة تظهر في 3D بنفس المكان
+    let selectedLocation = null, selectedArea = 'موقع محدد على الخريطة';
+    const cityPicker = RealMap.mount(mapBox, {
+      reports: loadReports(), restrict: true, pitch: 45, zoom: 13.2,
+      onPick: (loc, d) => {
+        selectedLocation = loc; selectedArea = d.label;
+        const cap = document.getElementById('mapCaption');
+        cap.textContent = '📍 ' + d.label; cap.classList.add('picked');
+      },
+      onOutside: () => { const cap = document.getElementById('mapCaption'); cap.textContent = '⚠️ اختر موقعاً داخل نطاق المدينة'; }
+    });
+    window.addEventListener('cityos:reports', () => { if (cityPicker) cityPicker.setReports(loadReports()); });
+
+    // الصورة: نصغّرها في المتصفح (حد أقصى 1024px، JPEG) قبل رفعها؛ كانت تُعرض باسمها فقط ولا تُرسل أبداً
+    const uploadArea = document.querySelector('.upload-area');
+    function showPhotoName() {
+      if (photoInput.files.length > 0) uploadText.textContent = '✓ ' + photoInput.files[0].name;
+    }
+    photoInput.addEventListener('change', showPhotoName);
+    ['dragenter', 'dragover'].forEach(ev => uploadArea.addEventListener(ev, e => { e.preventDefault(); uploadArea.style.borderColor = 'var(--cyan)'; }));
+    ['dragleave', 'drop'].forEach(ev => uploadArea.addEventListener(ev, e => { e.preventDefault(); uploadArea.style.borderColor = ''; }));
+    uploadArea.addEventListener('drop', e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f && /^image\//.test(f.type)) { const dt = new DataTransfer(); dt.items.add(f); photoInput.files = dt.files; showPhotoName(); }
+    });
+    function shrinkPhoto(file, maxSide = 1024, quality = 0.72) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          try {
+            const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch (_) { resolve(null); } finally { URL.revokeObjectURL(url); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };   // صيغة غير مدعومة (مثل HEIC في بعض المتصفحات)
+        img.src = url;
+      });
+    }
+    let sending = false;
+
+    function mergeAI(local, remote) {
+      const localExtra = local.reasons.filter(r => r.includes('تكرار') || r.includes('مكرر'));
+      return { ...local, priority: remote.priority, etaDays: remote.etaDays, summary: remote.summary,
+               reasons: [...remote.reasons, ...localExtra], source: 'claude' };
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const category = document.getElementById('category').value;
+      const description = document.getElementById('description').value.trim();
+
+      if (sending) return;
+      if (!category) return alert('الرجاء اختيار نوع البلاغ');
+      if (!description) return alert('الرجاء كتابة وصف البلاغ');
+      if (!selectedLocation) return alert('الرجاء تحديد الموقع على الخريطة');
+
+      const reports = loadReports();
+
+      const draft = { category, description, location: selectedLocation };
+      let ai = CityAI.triage(draft, reports);
+      ai.source = 'rules';
+      const submitBtn = form.querySelector('.submit-btn');
+      submitBtn.disabled = true; submitBtn.textContent = 'جارٍ تحليل البلاغ…';
+      try {
+        const res = await fetch('/api/triage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, description }), signal: abortAfter(9000) });
+        if (res.ok) ai = mergeAI(ai, await res.json());
+      } catch (_) { /* نكمل بالتصنيف المحلي */ }
+      submitBtn.disabled = false; submitBtn.textContent = 'أرسل البلاغ ←';
+
+      const draftReport = {
+        title: description.slice(0, 40), description: description,
+        category: category, dept: category, area: selectedArea, status: 'جديد', priority: ai.priority,
+        location: selectedLocation, createdAt: new Date().toISOString(), ai: ai
+      };
+
+      sending = true; submitBtn.disabled = true; submitBtn.textContent = 'جارٍ الإرسال…';
+      const saved = await CityNet.create(draftReport);
+      let photoNote = '';
+      if (saved && photoInput.files.length) {
+        const data = await shrinkPhoto(photoInput.files[0]);
+        if (!data) photoNote = 'تعذّر قراءة الصورة فأُرسل البلاغ بدونها.';
+        else if (!(await CityNet.uploadPhoto(saved.id, data))) photoNote = CityNet.isOnline() ? 'وصل البلاغ لكن تعذّر رفع الصورة.' : 'وصل البلاغ، والصور تحتاج اتصالاً بالخادم.';
+      }
+      sending = false; submitBtn.disabled = false; submitBtn.textContent = 'أرسل البلاغ ←';
+      if (!saved) return alert(CityNet.lastError || 'تعذر إرسال البلاغ الآن. تأكد من الاتصال وحاول بعد قليل.');
+      const nextId = saved.id;
+
+      ticketId.textContent = `#${nextId}`;
+      const aiBox = document.getElementById('aiBox');
+      aiBox.style.display = 'block';
+      aiBox.innerHTML = `${ai.source === 'claude' ? '🤖 <strong>تحليل Claude:</strong>' : '⚙️ <strong>تصنيف محلي:</strong>'} أولوية ${ai.priority} — الإنجاز المتوقع خلال ${ai.etaDays} يوم<br><small>${ai.reasons.join(' • ')}</small>${photoNote ? `<br><small>⚠️ ${photoNote}</small>` : ''}`;
+      trackLink.href = `track.html?id=${nextId}`;
+      document.getElementById('view3dLink').href = `dubai.html?report=${nextId}`;
+      formView.style.display = 'none';
+      successView.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

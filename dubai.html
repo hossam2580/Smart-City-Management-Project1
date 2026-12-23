@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CITY OS · دبي — الخريطة الحية</title>
+<link rel="stylesheet" href="css/maplibre-gl.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:#0b1626;color:#eaf4ff;overflow:hidden}
+#map{position:fixed;inset:0}
+.glass{background:rgba(10,24,38,.86);border:1px solid #1d3b52;backdrop-filter:blur(10px);border-radius:16px}
+.top{position:fixed;top:12px;right:12px;left:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{padding:10px 16px;font-weight:700;font-size:15px;white-space:nowrap}.brand small{display:block;font-weight:400;font-size:11px;color:#a9bdce}
+.stats{display:flex;gap:8px;padding:8px 10px}
+.stat{text-align:center;padding:2px 10px;min-width:62px}.stat b{display:block;font-size:20px;color:#20d5c3;line-height:1.1}.stat span{font-size:10px;color:#a9bdce}
+.stat.h b{color:#ff6b5e}.stat.c b{color:#35d07f}
+.bar{position:fixed;bottom:14px;right:50%;transform:translateX(50%);display:flex;gap:8px;padding:8px;z-index:5;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+.btn{background:#13324a;color:#eaf4ff;border:1px solid #24516f;border-radius:11px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#1b4566}.btn.on{background:#0f8a80;border-color:#20d5c3}.btn.gold{background:#7a5a10;border-color:#e0a82e}
+.panel{position:fixed;z-index:6;padding:16px;display:none}.panel.open{display:block}
+#detail{top:84px;left:12px;width:340px;max-height:calc(100% - 170px);overflow:auto}
+#detail h3{font-size:16px;margin-bottom:6px;padding-left:26px}
+#detail .x{position:absolute;top:10px;left:12px;background:none;border:0;color:#a9bdce;font-size:20px;cursor:pointer}
+#detail img{width:100%;border-radius:10px;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff12;font-size:13px}.row span{color:#a9bdce}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.p-عالية{background:#ff3b3030;color:#ff8a80}.p-متوسطة{background:#ffb02e30;color:#ffc766}.p-منخفضة{background:#35d07f30;color:#6be8a4}
+#detail p{font-size:13px;line-height:1.8;color:#cfe0ee;margin:10px 0;white-space:pre-wrap}
+#detail select{width:100%;background:#0e2438;color:#eaf4ff;border:1px solid #24516f;border-radius:9px;padding:8px;font:inherit;margin-top:6px}
+#list{top:84px;right:12px;width:310px;max-height:calc(100% - 170px);overflow:auto;padding:10px}
+.item{padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;border-bottom:1px solid #ffffff10}.item:hover{background:#ffffff0f}.item small{display:block;color:#a9bdce;font-size:11px;margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px}
+#expo{top:84px;right:12px;width:236px;text-align:center}
+#expo.open+#list,#list.shift{top:auto}
+#expo h4{font-size:14px;color:#20d5c3;margin-bottom:10px}
+#expo svg{width:100%;height:auto;background:#fff;padding:8px;border-radius:12px}
+#expo small{display:block;margin-top:8px;font-size:11px;color:#a9bdce;direction:ltr;word-break:break-all}
+#expo .big{margin-top:12px;border-top:1px solid #1d3b52;padding-top:10px}#expo .big b{font-size:30px;color:#ffb02e;display:block}#expo .big span{font-size:11px;color:#a9bdce}
+#caption{position:fixed;bottom:84px;right:50%;transform:translateX(50%);z-index:5;padding:10px 20px;font-size:15px;display:none;text-align:center;max-width:90%}
+#caption.on{display:block}
+#toast{position:fixed;top:84px;right:50%;transform:translateX(50%) translateY(-20px);z-index:9;background:#0f8a80;border:1px solid #20d5c3;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.35s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(50%)}
+.rm-offline{position:absolute;inset:auto 0 50% 0;text-align:center;background:#7a2a2a;padding:14px;z-index:3}
+.maplibregl-ctrl-top-left{top:70px!important}
+@media(max-width:760px){#detail,#list{width:calc(100% - 24px);top:auto;bottom:128px;max-height:42%}#expo{width:150px;top:70px}.stats{display:none}.maplibregl-ctrl-top-left{display:none}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="glass brand">CITY OS · دبي<small>خريطة حية بمباني وشوارع حقيقية</small></div>
+  <div class="glass stats"><div class="stat"><b id="sOpen">--</b><span>مفتوح</span></div><div class="stat h"><b id="sHigh">--</b><span>عاجل</span></div><div class="stat c"><b id="sClosed">--</b><span>مُغلق</span></div></div>
+</div>
+<section class="glass panel" id="expo"><h4>📱 امسح وأرسل بلاغًا</h4><div id="expoQR"></div><small id="expoUrl"></small><small id="expoNet"></small><button class="btn" id="expoNetBtn" style="margin-top:8px;width:100%;font-size:11px;display:none">⟲ جرّب عنوان شبكة آخر</button><div class="big"><b id="expoCount">--</b><span>بلاغ مفتوح الآن</span></div></section>
+<section class="glass panel" id="list"></section>
+<section class="glass panel" id="detail"><button class="x" id="closeDetail" aria-label="إغلاق">×</button><h3 id="dTitle"></h3><div id="dBody"></div></section>
+<div class="glass" id="caption"></div>
+<div id="toast"></div>
+<div class="glass bar">
+  <button class="btn" id="bPhoto">📸 واقعي</button>
+  <button class="btn" id="bSat">🛰️ قمر صناعي</button>
+  <button class="btn" id="bNight">🌙 ليل</button>
+  <button class="btn" id="b3d">🏙️ منظور 3D</button>
+  <button class="btn" id="bList">📋 البلاغات</button>
+  <button class="btn gold" id="bExpo">🎪 وضع المعرض</button>
+  <a class="btn" href="report.html">➕ بلاغ</a>
+  <a class="btn" href="admin.html">⚙️ الإدارة</a>
+  <a class="btn" href="disang.html">🧊 المدينة المجسّمة</a>
+</div>
+<script src="js/data.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/vendor/maplibre-gl.js"></script>
+<script src="js/realmap.js"></script>
+<script src="js/realmap3d.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=RealMap.esc;
+let reports=[];try{reports=loadReports()||[];}catch(e){}
+const PHOTO=new URLSearchParams(location.search).get('photo')!=='0'&&!!RealMap3D.getToken();
+const rm=(PHOTO?RealMap3D:RealMap).mount($('map'),{reports,onReport:id=>openReport(id)});
+const toast=(t)=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3800);};
+const byId=id=>reports.find(r=>String(r.id)===String(id));
+function stats(){const o=reports.filter(r=>r.status!=='مغلق');$('sOpen').textContent=o.length;$('sHigh').textContent=o.filter(r=>r.priority==='عالية').length;$('sClosed').textContent=reports.length-o.length;$('expoCount').textContent=o.length;}
+function renderList(){
+  const L=$('list');if(!reports.length){L.innerHTML='<div class="item">لا توجد بلاغات</div>';return;}
+  L.innerHTML=latestFirst(reports).map(r=>`<div class="item" data-id="${r.id}"><span class="dot" style="background:${RealMap.PRIO[r.priority]||'#ffb02e'}"></span><b>#${r.id} ${esc(r.title)}</b><small>${esc(r.area||'')} · ${esc(r.status)}</small></div>`).join('');
+  L.querySelectorAll('.item[data-id]').forEach(it=>it.onclick=()=>{openReport(it.dataset.id,true);});
+}
+let openId=null;
+function openReport(id,fly){
+  const r=byId(id);if(!r)return;openId=r.id;
+  $('dTitle').textContent='#'+r.id+' — '+r.title;
+  const ai=r.ai&&r.ai.reasons&&r.ai.reasons.length?'\n\nتحليل النظام: '+r.ai.reasons.join('، '):'';
+  $('dBody').innerHTML=`<div class="row"><span>الموقع</span><b>${esc(r.area||'—')}</b></div><div class="row"><span>القسم</span><b>${esc(r.dept||r.category||'—')}</b></div><div class="row"><span>الأولوية</span><span class="pill p-${esc(r.priority)}">${esc(r.priority)}</span></div>${r.photo?`<img src="${esc(r.photo)}" alt="صورة البلاغ">`:''}<p>${esc((r.description||r.title)+ai)}</p><label style="font-size:12px;color:#a9bdce">الحالة</label><select id="dStatus">${['جديد','قيد التنفيذ','مغلق'].map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select><a class="btn" style="display:block;text-align:center;margin-top:10px" href="report-detail.html?id=${encodeURIComponent(r.id)}">صفحة البلاغ الكاملة</a>`;
+  $('dStatus').onchange=async e=>{const list=loadReports(),x=list.find(q=>q.id===r.id);if(!x)return;x.status=e.target.value;if(x.status==='مغلق'&&!x.closedAt)x.closedAt=new Date().toISOString();saveReports(list);reports=list;sync();const ok=await CityNet.pushStatus(r.id,x.status);if(!ok)toast('تعذّر حفظ الحالة على الخادم');};
+  $('detail').classList.add('open');
+  rm.setSelected(r.location);
+  if(fly&&r.location)rm.focusReport(r);
+}
+$('closeDetail').onclick=()=>{$('detail').classList.remove('open');rm.setSelected(null);openId=null;};
+function sync(){rm.setReports(reports);stats();renderList();}
+$('bList').onclick=e=>{$('list').classList.toggle('open');e.target.classList.toggle('on');};
+// أزرار العرض
+let sat=false,night=false,tilt=true;
+$('bSat').onclick=e=>{sat=!sat;rm.setSatellite(sat);e.target.classList.toggle('on',sat);};
+$('bNight').onclick=e=>{night=!night;rm.setNight(night);rm.setSatellite(sat);e.target.classList.toggle('on',night);e.target.textContent=night?'☀️ نهار':'🌙 ليل';};
+$('b3d').onclick=e=>{tilt=!tilt;rm.tilt(tilt);e.target.classList.toggle('on',!tilt);e.target.textContent=tilt?'🏙️ منظور 3D':'🗺️ منظور علوي';};
+// وضع الصور الحقيقية (يحتاج مفتاح Cesium ion المجاني)
+$('bPhoto').classList.toggle('on',PHOTO);
+if(PHOTO){$('bSat').style.display='none';$('bNight').style.display='none';}
+$('bPhoto').onclick=()=>{
+  if(PHOTO){RealMap3D.clearToken();location.reload();return;}
+  const t=prompt('الصق مفتاح Cesium ion (مجاني):\n1) سجّل في cesium.com/ion\n2) Access Tokens ← Create token\n3) Asset Depot ← أضف «Google Photorealistic 3D Tiles» إلى My Assets');
+  if(t&&t.trim()){RealMap3D.setToken(t);location.reload();}
+};
+// ===== وضع المعرض =====
+const expo={on:false,timer:0,qTimer:0,step:0,until:0,queue:[],known:new Set()};
+const TOUR=[
+ {t:'برج خليفة ووسط مدينة دبي',c:[55.2744,25.1972],z:16.3,p:64,b:-30},
+ {t:'الخليج التجاري وقناة دبي المائية',c:[55.2625,25.1857],z:15.7,p:62,b:25},
+ {t:'مركز دبي المالي العالمي',c:[55.2796,25.2138],z:16,p:62,b:-65},
+ {t:'شارع الشيخ زايد — شريان المدينة',c:[55.2660,25.2060],z:15.2,p:64,b:40},
+ {t:'ساحل جميرا',c:[55.2480,25.2150],z:15,p:58,b:-120},
+ {t:'نظرة عامة على دبي',c:[55.2744,25.2000],z:12.7,p:45,b:0}
+];
+const qrState={bases:[],i:0};
+function drawQR(){
+  const box=$('expoQR');
+  if(!qrState.bases.length){box.textContent='لا توجد شبكة محلية — اتصل بـ Wi-Fi أو شغّل Hotspot';$('expoUrl').textContent='';$('expoNet').textContent='';$('expoNetBtn').style.display='none';return;}
+  const b=qrState.bases[qrState.i%qrState.bases.length],url=b.url+'/report.html',q=qrcode(0,'M');q.addData(url);q.make();
+  box.innerHTML=q.createSvgTag(5,2);$('expoUrl').textContent=url.replace('http://','');$('expoNet').textContent=b.name?('الشبكة: '+b.name):'';
+  $('expoNetBtn').style.display=qrState.bases.length>1?'block':'none';
+}
+async function renderExpoQR(){
+  const box=$('expoQR');
+  if(location.protocol==='file:'){box.textContent='شغّل server.js (أو start.bat) ثم افتح الموقع عبر http';return;}
+  const info=await CityNet.info(),local=/^(localhost|127\.|\[::1\])/.test(location.hostname),port=(info&&info.port)||location.port||80,bases=[];
+  if(info&&info.publicUrl)bases.push({url:info.publicUrl,name:'رابط يدوي'});
+  if(!local)bases.push({url:location.origin,name:location.hostname});
+  if(info&&info.adapters)info.adapters.forEach(a=>bases.push({url:'http://'+a.ip+':'+port,name:a.name}));
+  const seen=new Set();qrState.bases=bases.filter(b=>!seen.has(b.url)&&seen.add(b.url));qrState.i=0;drawQR();
+}
+$('expoNetBtn').onclick=()=>{qrState.i++;drawQR();};
+function caption(t){const el=$('caption');el.textContent=t||'';el.classList.toggle('on',!!t&&expo.on);}
+function tourTick(){
+  if(!expo.on||Date.now()<expo.until)return;
+  const s=TOUR[expo.step%TOUR.length];expo.step++;
+  rm.flyTo({center:s.c,zoom:s.z,pitch:s.p,bearing:s.b,duration:5200,speed:.5});caption(s.t);
+  $('detail').classList.remove('open');rm.setSelected(null);
+}
+function announceNext(){
+  clearTimeout(expo.qTimer);
+  if(!expo.on){expo.queue.length=0;return;}
+  if(Date.now()<expo.until){expo.qTimer=setTimeout(announceNext,expo.until-Date.now()+50);return;}
+  const r=expo.queue.shift();if(!r)return;
+  expo.until=Date.now()+8000;
+  toast('🔔 بلاغ جديد من زائر: '+(r.title||r.category));
+  caption('بلاغ جديد وصل الآن — صُنّف تلقائيًا وظهر على الخريطة');
+  openReport(r.id,true);
+  if(expo.queue.length)expo.qTimer=setTimeout(announceNext,8100);
+}
+function checkNew(){
+  const fresh=reports.filter(r=>!expo.known.has(r.id));
+  fresh.forEach(r=>expo.known.add(r.id));
+  if(!expo.on||!fresh.length)return;
+  expo.queue.push(...fresh.filter(r=>r.location));announceNext();
+}
+$('bExpo').onclick=async e=>{
+  expo.on=!expo.on;$('expo').classList.toggle('open',expo.on);
+  e.target.textContent=expo.on?'⏹ إنهاء وضع المعرض':'🎪 وضع المعرض';e.target.classList.toggle('on',expo.on);
+  clearInterval(expo.timer);clearTimeout(expo.qTimer);expo.queue.length=0;expo.until=0;
+  if(expo.on){
+    try{await Promise.race([CityNet.ready,new Promise(r=>setTimeout(r,5000))]);}catch(_){}
+    if(!expo.on)return;
+    reports=loadReports()||[];reports.forEach(r=>expo.known.add(r.id));sync();
+    renderExpoQR();expo.step=0;tourTick();expo.timer=setInterval(tourTick,11000);
+  }else{caption('');rm.flyTo({center:RealMap.CENTER,zoom:13.4,pitch:55,bearing:-25,duration:1800});}
+};
+window.addEventListener('cityos:reports',()=>{try{reports=loadReports()||[];}catch(e){}sync();checkNew();if(openId!==null&&byId(openId)&&$('detail').classList.contains('open')){const st=$('dStatus');const r=byId(openId);if(st&&r&&document.activeElement!==st)st.value=r.status;}});
+window.addEventListener('storage',e=>{if(e.key==='reports'){try{reports=loadReports()||[];}catch(_){}sync();}});
+rm.onLoad(()=>{sync();const q=new URLSearchParams(location.search),rid=q.get('report');if(rid)setTimeout(()=>openReport(rid,true),600);if(q.get('expo')==='1')setTimeout(()=>$('bExpo').click(),1200);});
+sync();
+</script>
+</body>
+</html>

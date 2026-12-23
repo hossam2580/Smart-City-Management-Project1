@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITY OS — نظام إدارة المدن الذكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet" />
+  </noscript>
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .hero {
+      background: var(--navy);
+      color: var(--white);
+      padding: 100px 0 120px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(0, 194, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 194, 255, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -200px;
+      left: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 194, 255, 0.15), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 194, 255, 0.12);
+      border: 1px solid rgba(0, 194, 255, 0.3);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(1.4);
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 600px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      padding: 90px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 56px;
+    }
+
+    .section-tag {
+      color: var(--cyan);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .step {
+      background: var(--white);
+      padding: 32px 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .step:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(11, 31, 58, 0.12);
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .stats-section {
+      background: var(--navy);
+      color: var(--white);
+      padding: 80px 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 32px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    .cta {
+      text-align: center;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 64px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .cta h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .cta p {
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 32px;
+    }
+
+    .footer {
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.6);
+      padding: 40px 0;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .footer strong {
+      color: var(--white);
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        padding: 70px 0 90px;
+      }
+
+      .section {
+        padding: 60px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS</a>
+      <nav class="nav">
+        <a href="about1.html"> من نحن </a>
+        <a href="admin.html">لوحة التحكم</a>
+        <a href="#how">كيف يعمل</a>
+        <a href="#stats">الأرقام</a>
+        <a href="dubai.html">خريطة دبي الحية</a>
+        <a href="about.html">حول</a>
+         <a href="report.html" class="nav-cta">أرسل بلاغ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="hero-badge"><span class="dot"></span> عرض تجريبي — بيانات محاكاة</span>
+      <h1>نظام واحد لإدارة <br /><span class="accent">مدينتك الذكية</span></h1>
+      <p>من بلاغ المواطن إلى إغلاقه — CITY OS يستقبل البلاغ، يحدد القسم المسؤول، ويتابع الإنجاز حتى النهاية. شفافية
+        كاملة في كل خطوة.</p>
+      <div class="hero-actions">
+        <a href="report.html" class="btn btn-primary">أرسل بلاغ الآن ←</a>
+        <a href="admin.html" class="btn btn-ghost">دخول المسؤولين</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-tag">كيف يعمل</div>
+        <h2>ثلاث خطوات — من البلاغ إلى الإغلاق</h2>
+        <p>مسار واضح، مسؤولية محددة، نتيجة موثقة.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>المواطن يرسل البلاغ</h3>
+          <p>صورة + موقع تلقائي + وصف قصير. أقل من 30 ثانية، بدون تسجيل معقّد.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>النظام يصنّف ويحوّل</h3>
+          <p>البلاغ يُوجَّه تلقائياً للقسم المسؤول (نظافة، إنارة، طرق، مياه) حسب النوع والموقع.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>المتابعة حتى الإغلاق</h3>
+          <p>المواطن يتابع الحالة لحظياً، والإدارة ترى أداء الأقسام — حتى إغلاق البلاغ بصورة إثبات.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+  <section class="stats-section" id="stats">
+    <div class="container">
+      <div class="stats">
+        <div>
+          <div class="stat-value">1,247</div>
+          <div class="stat-label">بلاغ تم إغلاقه</div>
+        </div>
+        <div>
+          <div class="stat-value">2.3</div>
+          <div class="stat-label">يوم — متوسط الإغلاق</div>
+        </div>
+        <div>
+          <div class="stat-value">94%</div>
+          <div class="stat-label">نسبة رضا المواطنين</div>
+        </div>
+        <div>
+          <div class="stat-value">6</div>
+          <div class="stat-label">أقسام متصلة</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta">
+        <h2>جاهز تجرّب النظام؟</h2>
+        <p>أرسل بلاغاً تجريبياً وشاهد كيف ينتقل بين الأقسام حتى الإغلاق — أو ادخل لوحة التحكم وشوف الصورة الكاملة.</p>
+        <a href="report.html" class="btn btn-primary">جرّب إرسال بلاغ ←</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><strong>CITY OS</strong> — نظام إدارة المدن الذكية © 2026</div>
+    <div class="container"><strong>CITY OS <br></strong> تصميم وتطوير <br> المهندس حسام
+      <br>المهندس محمد <br>المهندس عباس <br> المهندس علاء <br>المهندس عبد الرحمن <br>المهندس لؤي 
+    </div>
+
+  </footer>
+</body>
+
+</html>

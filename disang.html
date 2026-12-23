@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CITY OS | DUBAI — Complete Showcase V8</title>
+<style>
+:root{--bg:#07111d;--panel:rgba(10,22,37,.91);--panel2:#10243a;--line:#29435a;--txt:#eaf4ff;--muted:#91a8bd;--teal:#20d5c3;--gold:#e9b45b;--red:#ff6474;--orange:#ff9c59;--blue:#5dbbff;--green:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+#world{position:fixed;inset:0}canvas{display:block}
+.top{position:fixed;z-index:5;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.brand,.metrics,.glass,.toolbar,.issue-card{background:var(--panel);border:1px solid #ffffff19;backdrop-filter:blur(18px);box-shadow:0 14px 45px #0006}
+.brand{padding:12px 17px;border-radius:15px;pointer-events:auto}.brand b{font-size:18px;letter-spacing:1.3px}.brand small{display:block;color:var(--teal);font-size:9px;letter-spacing:2.5px;margin-top:4px}
+.metrics{display:flex;gap:18px;padding:11px 16px;border-radius:15px;pointer-events:auto}.metric b{display:block;color:var(--teal);font-size:19px}.metric span{font-size:10px;color:var(--muted)}
+.side{position:fixed;z-index:4;right:16px;top:104px;width:258px;max-height:calc(100vh - 130px);overflow:auto;padding:15px;border-radius:16px}
+.glass{border-radius:16px}.side h3,.list-head h3{margin:0 0 12px;font-size:14px}.sub{font-size:10px;color:var(--muted);margin:14px 0 8px}
+.layer{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff0d;font-size:12px}
+.toggle{width:34px;height:18px;border-radius:20px;background:#29445b;position:relative;cursor:pointer}.toggle:after{content:"";position:absolute;width:12px;height:12px;right:3px;top:3px;background:#a8bed0;border-radius:50%;transition:.2s}.toggle.active{background:#087f78}.toggle.active:after{right:19px;background:white}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;display:inline-block;border-radius:50%;margin-left:5px}
+.toolbar{position:fixed;z-index:5;left:16px;bottom:16px;padding:8px;border-radius:13px;display:flex;gap:7px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}.btn{border:1px solid #ffffff18;background:#18334b;color:var(--txt);border-radius:9px;padding:9px 12px;font-size:11px;transition:.2s}.btn:hover{background:#20536b;border-color:#28bdb0}.btn.primary{background:#087f78;border-color:#16a99d}.btn.gold{background:#785326;border-color:#b9853b}
+.tip{position:fixed;z-index:3;left:17px;top:105px;color:#b3c4d3;background:#091a2bba;border:1px solid #ffffff18;padding:10px 13px;border-radius:11px;font-size:10px}
+.drawer{position:fixed;z-index:7;left:16px;top:104px;width:300px;max-height:calc(100vh - 180px);overflow:auto;padding:15px;border-radius:16px;display:none}.drawer.open{display:block}
+.drawer-head,.detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.drawer h3,.detail h3{margin:0;font-size:14px}
+.issue-list{display:grid;gap:8px;margin-top:12px}.issue-row{padding:10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff10;cursor:pointer}.issue-row:hover{background:#ffffff13}.issue-row b{font-size:11px}.issue-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.detail{position:fixed;z-index:8;bottom:16px;right:16px;width:310px;padding:15px;display:none}.detail.open{display:block}.detail p{font-size:11px;line-height:1.8;color:var(--muted)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail-grid div{padding:9px;background:#ffffff09;border-radius:9px}.detail-grid small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.detail-grid b{font-size:11px}
+.pill{font-size:9px;padding:5px 8px;border-radius:20px;background:#ffffff12;color:var(--gold)}
+.modal-wrap{position:fixed;z-index:20;inset:0;background:#020812b8;display:none;place-items:center;padding:15px}.modal-wrap.open{display:grid}.modal{width:min(440px,100%);padding:20px;border-radius:18px;background:#0d2034;border:1px solid #ffffff25;box-shadow:0 25px 80px #0009}.modal h2{font-size:17px;margin:0 0 6px}.modal p{font-size:10px;color:var(--muted);line-height:1.7;margin:0 0 15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;color:#a9bdce}.field input,.field select,.field textarea{background:#071522;border:1px solid #29435a;border-radius:9px;color:white;padding:10px;font-family:inherit;font-size:11px;outline:none}.field textarea{resize:vertical;min-height:62px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.empty{font-size:11px;color:var(--muted);text-align:center;padding:18px}
+.traffic-panel{position:fixed;z-index:8;left:16px;top:104px;width:285px;padding:15px;display:none}.traffic-panel.open{display:block}.traffic-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.traffic-stat{padding:10px;border-radius:10px;background:#ffffff09}.traffic-stat b{display:block;color:var(--teal);font-size:17px}.traffic-stat small{color:var(--muted);font-size:9px}.traffic-actions{display:flex;gap:7px;flex-wrap:wrap}.traffic-status{font-size:10px;color:var(--muted);line-height:1.8;margin:8px 0}.toast{position:fixed;z-index:25;left:50%;bottom:82px;transform:translateX(-50%);background:#0d2638;border:1px solid #20d5c3;color:#eaf4ff;padding:10px 15px;border-radius:12px;font-size:11px;display:none;box-shadow:0 10px 35px #0008}.toast.show{display:block}
+@media(max-width:760px){.traffic-panel{left:8px;top:83px;width:calc(100% - 16px);max-height:40vh;overflow:auto}.toast{bottom:118px;width:calc(100% - 24px);text-align:center}}
+.loading{position:fixed;z-index:30;inset:0;background:#07111d;display:grid;place-items:center;transition:opacity .6s}.loading div{text-align:center;color:var(--teal);font-weight:bold;letter-spacing:2px}.loading small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;margin-top:9px}
+@media(max-width:760px){.top{top:8px;left:8px;right:8px}.brand{padding:9px}.brand b{font-size:13px}.metrics{gap:6px;padding:7px}.metric b{font-size:12px}.metric span{font-size:8px}.side{right:8px;top:83px;width:195px;padding:11px}.tip{top:auto;bottom:70px;left:8px;font-size:9px}.drawer{left:8px;top:83px;width:calc(100% - 16px);max-height:42vh}.detail{right:8px;bottom:68px;width:calc(100% - 16px)}.toolbar{left:8px;bottom:8px}.btn{padding:8px;font-size:10px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+
+.command-overlay{position:fixed;z-index:18;inset:0;background:#020812b8;display:none;place-items:center;padding:18px}.command-overlay.open{display:grid}.command-shell{width:min(1050px,100%);max-height:92vh;overflow:auto;padding:18px;border-radius:20px;background:linear-gradient(145deg,#0d2034f5,#081522f7);border:1px solid #ffffff24;box-shadow:0 28px 90px #000b}.command-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.command-head h2{font-size:18px;margin:0}.command-head small{display:block;color:var(--teal);font-size:9px;letter-spacing:1.5px;margin-top:5px}.command-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.command-card{padding:13px;border-radius:13px;background:#ffffff09;border:1px solid #ffffff12;min-width:0}.command-card small{display:block;color:var(--muted);font-size:10px}.command-card b{display:block;color:var(--teal);font-size:24px;margin-top:6px}.command-card em{display:block;color:#a7b9c9;font-size:9px;font-style:normal;margin-top:4px}.command-columns{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin-top:12px}.command-section{padding:14px;border-radius:14px;background:#ffffff07;border:1px solid #ffffff12;min-width:0}.command-section h3{font-size:13px;margin:0 0 12px}.district-row{display:grid;grid-template-columns:100px 1fr 28px;align-items:center;gap:8px;margin:10px 0;font-size:10px;color:#c7d6e2}.bar-track{height:8px;background:#ffffff12;border-radius:20px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#168f87,#45d7c3);border-radius:20px}.command-feed{display:grid;gap:7px;max-height:220px;overflow:auto}.feed-item{display:flex;justify-content:space-between;gap:10px;padding:9px;border-radius:9px;background:#ffffff08;font-size:10px}.feed-item span{color:var(--muted)}.team-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff10;font-size:10px}.status-good{color:var(--green)}.status-warn{color:var(--gold)}.status-bad{color:var(--red)}.command-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:9px}.command-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:760px){.command-overlay{padding:7px}.command-shell{padding:12px;max-height:96vh}.command-grid{grid-template-columns:repeat(2,1fr);gap:7px}.command-card{padding:10px}.command-card b{font-size:19px}.command-columns{grid-template-columns:1fr}.command-head h2{font-size:15px}.district-row{grid-template-columns:88px 1fr 22px}}
+
+
+.analytics-overlay{position:fixed;z-index:19;inset:0;background:#020812d9;display:none;place-items:center;padding:16px}.analytics-overlay.open{display:grid}.analytics-shell{width:min(1120px,100%);max-height:94vh;overflow:auto;padding:18px;border-radius:20px;background:linear-gradient(145deg,#0d2034f7,#081522f8);border:1px solid #ffffff25;box-shadow:0 28px 90px #000c}.analytics-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.analytics-head h2{font-size:18px;margin:0}.analytics-head small{display:block;color:var(--teal);font-size:9px;letter-spacing:1.4px;margin-top:5px}.analytics-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.analytics-tools select{background:#071522;border:1px solid #29435a;border-radius:9px;color:white;padding:9px;font-family:inherit;font-size:10px}.analytics-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.analytics-kpi{padding:13px;border:1px solid #ffffff13;background:#ffffff09;border-radius:13px}.analytics-kpi small{display:block;color:var(--muted);font-size:10px}.analytics-kpi b{display:block;color:var(--teal);font-size:23px;margin-top:6px}.analytics-kpi em{display:block;color:#a7b9c9;font-style:normal;font-size:9px;margin-top:3px}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px}.analytics-card{padding:14px;border-radius:14px;background:#ffffff07;border:1px solid #ffffff12;min-width:0}.analytics-card h3{font-size:13px;margin:0 0 12px}.analytics-bars{display:grid;gap:11px}.analytics-bar-row{display:grid;grid-template-columns:105px 1fr 28px;gap:8px;align-items:center;font-size:10px;color:#c7d6e2}.analytics-track{height:9px;background:#ffffff12;border-radius:20px;overflow:hidden}.analytics-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087f78,#38d5c2)}.analytics-fill.warn{background:linear-gradient(90deg,#93621e,#f0bd61)}.analytics-fill.danger{background:linear-gradient(90deg,#9d3547,#ff7180)}.analytics-heat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.heat-cell{padding:11px;border-radius:11px;border:1px solid #ffffff14;background:rgba(32,213,195,var(--heat,.12));min-height:68px}.heat-cell b{display:block;font-size:11px}.heat-cell span{display:block;color:#c3d2df;font-size:10px;margin-top:7px}.analytics-note{font-size:9px;color:var(--muted);line-height:1.8;margin-top:10px}.analytics-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:9px}
+@media(max-width:760px){.analytics-overlay{padding:6px}.analytics-shell{padding:11px;max-height:97vh}.analytics-kpis{grid-template-columns:repeat(2,1fr);gap:7px}.analytics-kpi{padding:10px}.analytics-kpi b{font-size:19px}.analytics-grid{grid-template-columns:1fr}.analytics-heat{grid-template-columns:repeat(2,1fr)}.analytics-head h2{font-size:15px}.analytics-bar-row{grid-template-columns:90px 1fr 22px}}
+
+
+.asset-overlay{position:fixed;z-index:21;inset:0;background:#020812df;display:none;place-items:center;padding:14px}.asset-overlay.open{display:grid}.asset-shell{width:min(1160px,100%);max-height:94vh;overflow:auto;padding:18px;border-radius:20px;background:linear-gradient(145deg,#0d2034f8,#081522fa);border:1px solid #ffffff25;box-shadow:0 28px 90px #000c}.asset-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.asset-head h2{font-size:18px;margin:0}.asset-head small{display:block;color:var(--teal);font-size:9px;letter-spacing:1.4px;margin-top:5px}.asset-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.asset-kpi{padding:12px;border:1px solid #ffffff13;background:#ffffff09;border-radius:12px}.asset-kpi small{display:block;color:var(--muted);font-size:10px}.asset-kpi b{display:block;color:var(--teal);font-size:22px;margin-top:5px}.asset-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.asset-tools input,.asset-tools select{min-width:180px;flex:1;background:#071522;border:1px solid #29435a;border-radius:9px;color:white;padding:10px;font:11px Tahoma}.asset-table-wrap{overflow:auto;border:1px solid #ffffff14;border-radius:12px}.asset-table{width:100%;border-collapse:collapse;min-width:760px;font-size:10px}.asset-table th,.asset-table td{text-align:right;padding:11px;border-bottom:1px solid #ffffff10}.asset-table th{color:var(--teal);background:#ffffff08;position:sticky;top:0}.asset-table td{color:#dce8f1}.asset-row{cursor:pointer}.asset-row:hover{background:#ffffff0d}.asset-table .asset-code{color:#79dcd1;font-weight:bold}.asset-foot{font-size:9px;color:var(--muted);margin-top:11px;line-height:1.8}
+@media(max-width:760px){.asset-overlay{padding:6px}.asset-shell{padding:11px;max-height:97vh}.asset-kpis{grid-template-columns:repeat(2,1fr)}.asset-head h2{font-size:15px}.asset-tools input,.asset-tools select{min-width:100%;}}
+
+
+.expo,.caption{position:fixed;z-index:9;background:rgba(10,24,38,.84);border:1px solid #1d3b52;backdrop-filter:blur(8px);color:#eaf4ff;display:none}
+.expo{left:16px;top:104px;width:236px;padding:14px;border-radius:16px;text-align:center}
+.expo.on,.caption.on{display:block}
+.expo h4{font-size:14px;margin-bottom:10px;color:#20d5c3}
+.expo svg{width:100%;height:auto;background:#fff;padding:8px;border-radius:12px}
+.expo small{display:block;margin-top:8px;font-size:11px;color:#a9bdce;direction:ltr;word-break:break-all}
+.expo .expo-stat{margin-top:12px;border-top:1px solid #1d3b52;padding-top:10px}
+.expo .expo-stat b{font-size:30px;color:#ffb02e;display:block;line-height:1.1}
+.expo .expo-stat span{font-size:11px;color:#a9bdce}
+.caption{left:50%;top:92px;transform:translateX(-50%);padding:10px 24px;border-radius:14px;font-size:15px;max-width:min(680px,92vw);text-align:center;border-color:#20d5c3}
+@media(max-width:700px){.expo{width:150px;left:8px;top:83px;padding:9px}.expo .expo-stat b{font-size:22px}.caption{font-size:12px;top:150px}}
+
+.about-ov{position:fixed;inset:0;z-index:25;background:#020812d9;display:none;place-items:center;padding:16px}
+.about-ov.open{display:grid}
+.about-sh{width:min(920px,100%);max-height:90vh;overflow:auto;background:#0b1a29;border:1px solid #1d3b52;border-radius:20px;padding:20px;color:#eaf4ff}
+.about-sh .ab-top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.about-sh h2{font-size:20px;color:#20d5c3;margin:0}
+.about-sh .ab-sub{font-size:12px;color:#a9bdce;margin-top:2px}
+.about-sh .ab-x{background:#ffffff14;color:#eaf4ff;border:0;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer}
+.about-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.about-tabs button{background:#ffffff0d;color:#cfe0ee;border:1px solid #ffffff1a;border-radius:99px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.about-tabs button.on{background:#20d5c3;color:#062033;border-color:#20d5c3;font-weight:700}
+.ab-p{font-size:13px;line-height:2;color:#d6e4ef;margin:0 0 10px}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.ab-card{background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px;padding:12px;font-size:12px;line-height:1.8;color:#b9cbd9}
+.ab-card b{display:block;color:#fff;font-size:13px;margin-bottom:3px}
+.ab-row{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:10px 12px;border-top:1px solid #ffffff12;font-size:12px}
+.ab-row span:first-child{color:#ffd9a8}
+.ab-note{margin-top:12px;font-size:11px;color:#ffb98f;background:#ff7a4518;border:1px solid #ff7a4540;border-radius:10px;padding:9px 12px;text-align:center}
+.ab-foot{margin-top:14px;text-align:center}
+.ab-foot a{color:#20d5c3;font-size:12px;text-decoration:none;border:1px solid #20d5c3;border-radius:99px;padding:7px 16px}
+@media(max-width:600px){.ab-row{grid-template-columns:1fr;gap:2px}}
+
+.scn{position:fixed;z-index:9;left:16px;bottom:84px;width:300px;padding:14px;border-radius:16px;background:rgba(10,24,38,.92);border:1px solid #d64545;color:#eaf4ff;display:none;backdrop-filter:blur(8px)}
+.scn.on{display:block}
+.scn-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.scn-top b{font-size:13px;color:#ff8a80}.scn-top span{font-family:monospace;font-size:16px;color:#ffb02e}
+.scn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.scn-grid b{display:block;font-size:20px;color:#20d5c3}.scn-grid small{font-size:9px;color:#a9bdce}
+.scn-bar{height:6px;background:#ffffff14;border-radius:99px;margin:10px 0;overflow:hidden}.scn-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb02e,#35d07f);transition:width .5s}
+.scn-log{font-size:11px;line-height:1.7;color:#cfe0ee;max-height:132px;overflow:hidden}.scn-log div{padding:2px 0;border-bottom:1px solid #ffffff0d}.scn-log b{color:#ffb02e;margin-inline-end:6px;font-family:monospace}
+.scn-sum{font-size:12px}.scn-sum h4{margin:0 0 8px;color:#35d07f;font-size:13px}.scn-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff12}.scn-row b{color:#ffb02e}
+.scn-btns{display:flex;gap:8px;margin-top:10px}.scn-btns .btn{flex:1;font-size:11px}
+.scn-card{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:14px;padding:16px;color:#eaf4ff;text-align:center;cursor:pointer;transition:.2s;font-family:inherit}.scn-card:hover{border-color:#ff8a80;background:#ff3b3014;transform:translateY(-2px)}.scn-card span{font-size:34px;display:block}.scn-card b{display:block;margin:6px 0 4px;font-size:15px}.scn-card small{font-size:11px;color:#a9bdce;line-height:1.7;display:block}
+@media(max-width:700px){.scn{width:calc(100% - 16px);left:8px;bottom:118px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div class="loading" id="loading"><div>CITY OS<small>INITIALIZING CITY OS DUBAI V8</small></div></div>
+<header class="top">
+ <div class="brand"><b>CITY OS <span style="color:var(--teal)">/</span> DUBAI</b><small>SMART CITY • DIGITAL TWIN</small></div>
+ <div class="metrics">
+  <div class="metric"><b>06</b><span>أحياء افتراضية</span></div>
+  <div class="metric"><b id="buildingMetric">--</b><span>مبنى</span></div>
+  <div class="metric"><b id="issueMetric">04</b><span>بلاغ نشط</span></div>
+  <div class="metric"><b id="assetMetric">--</b><span>أصل افتراضي</span></div>
+ </div>
+</header>
+<aside class="side glass">
+ <h3>طبقات المدينة</h3><div class="sub">التحكم بالمشهد ثلاثي الأبعاد</div>
+ <div class="layer"><span>المباني والأبراج</span><div class="toggle active" data-layer="buildings"></div></div>
+ <div class="layer"><span>الطرق والأرصفة</span><div class="toggle active" data-layer="roads"></div></div>
+ <div class="layer"><span>المساحات الخضراء</span><div class="toggle active" data-layer="parks"></div></div>
+ <div class="layer"><span>المرافق العامة</span><div class="toggle active" data-layer="facilities"></div></div>
+ <div class="layer"><span>الإنارة والأثاث</span><div class="toggle active" data-layer="street"></div></div>
+ <div class="layer"><span>مواقع البلاغات</span><div class="toggle active" data-layer="issues"></div></div>
+ <div class="layer"><span>خريطة حرارة البلاغات</span><div class="toggle" data-layer="heat"></div></div>
+ <div class="sub">تصنيف البلاغات</div><div class="legend">
+  <span><i class="dot" style="background:#ff6474"></i>طرق</span><span><i class="dot" style="background:#e9b45b"></i>إنارة</span>
+  <span><i class="dot" style="background:#ff9c59"></i>نظافة</span><span><i class="dot" style="background:#5dbbff"></i>مياه</span>
+ </div>
+ <div class="sub">مدينة نموذجية بتفاصيل واقعية — حركة المرور والإشارات وفرق الصيانة محاكاة تجريبية وليست بيانات مباشرة.</div>
+</aside>
+<div class="tip">اسحب لتدوير المدينة • عجلة الماوس للتقريب • افتح مركز المرور لمراقبة الإشارات وإرسال فرق الصيانة</div>
+<section class="drawer glass" id="drawer">
+ <div class="drawer-head"><h3>مركز البلاغات</h3><button class="btn" id="closeList">×</button></div>
+ <div class="issue-list" id="issueList"></div>
+</section>
+<section class="traffic-panel glass" id="trafficPanel">
+ <div class="drawer-head"><h3>مركز حركة المرور</h3><button class="btn" id="closeTraffic">×</button></div>
+ <div class="traffic-stats">
+  <div class="traffic-stat"><b id="trafficCarCount">16</b><small>مركبة متحركة</small></div>
+  <div class="traffic-stat"><b id="trafficFlow">طبيعي</b><small>انسيابية المرور</small></div>
+  <div class="traffic-stat"><b id="signalPhase">شمال / جنوب</b><small>المسار الأخضر</small></div>
+  <div class="traffic-stat"><b id="teamCount">0</b><small>فرق صيانة متحركة</small></div>
+ </div>
+ <div class="traffic-status" id="trafficMessage">الإشارات تعمل بنظام تجريبي متناوب. المركبات تتوقف عند التقاطعات الحمراء وتحافظ على مسافة آمنة.</div>
+ <div class="traffic-actions"><button class="btn primary" id="trafficToggle">إيقاف حركة المرور</button><button class="btn gold" id="dispatchTeam">إرسال فريق صيانة</button></div>
+</section>
+
+<section class="command-overlay" id="commandOverlay" aria-hidden="true">
+ <div class="command-shell">
+  <div class="command-head"><div><h2>مركز القيادة والتحكم</h2><small>CITY OS • COMMAND & CONTROL CENTER</small></div><button class="btn" id="closeCommand">إغلاق ×</button></div>
+  <div class="command-grid">
+   <div class="command-card"><small>إجمالي البلاغات</small><b id="cmdTotalIssues">0</b><em>كل البلاغات المسجلة في المحاكاة</em></div>
+   <div class="command-card"><small>بلاغات مفتوحة</small><b id="cmdOpenIssues">0</b><em>تحتاج متابعة أو معالجة</em></div>
+   <div class="command-card"><small>أصول المدينة</small><b id="cmdAssets">0</b><em>مبانٍ وطرق وإنارة ومرافق</em></div>
+   <div class="command-card"><small>فرق في الميدان</small><b id="cmdTeams">0</b><em>فرق صيانة لم تصل بعد</em></div>
+  </div>
+  <div class="command-columns">
+   <div class="command-section"><h3>توزيع البلاغات حسب الأحياء</h3><div id="districtBars"></div></div>
+   <div class="command-section"><h3>مؤشرات التشغيل</h3>
+    <div class="team-row"><span>حالة المرور</span><b id="cmdTrafficState">طبيعي</b></div>
+    <div class="team-row"><span>الإشارة النشطة</span><b id="cmdSignalState">شمال / جنوب</b></div>
+    <div class="team-row"><span>المركبات المتحركة</span><b id="cmdMovingCars">0</b></div>
+    <div class="team-row"><span>بلاغات عالية الأولوية</span><b id="cmdHighPriority">0</b></div>
+    <div class="team-row"><span>بلاغات مكتملة</span><b id="cmdCompleted">0</b></div>
+   </div>
+   <div class="command-section"><h3>آخر البلاغات والنشاطات</h3><div class="command-feed" id="commandFeed"></div></div>
+   <div class="command-section"><h3>حالة فرق الصيانة</h3><div id="commandTeams"></div></div>
+  </div>
+  <div class="command-footer"><span>بيانات محاكاة افتراضية — لا تمثل تشغيلًا فعليًا لمدينة حقيقية.</span><div class="command-actions"><button class="btn" id="commandIssues">فتح البلاغات</button><button class="btn" id="commandTraffic">مركز المرور</button><button class="btn primary" id="commandRefresh">تحديث المؤشرات</button></div></div>
+ </div>
+</section>
+
+<section class="analytics-overlay" id="analyticsOverlay" aria-hidden="true">
+ <div class="analytics-shell">
+  <div class="analytics-head"><div><h2>ذكاء المدينة والتحليلات</h2><small>CITY OS • CITY INTELLIGENCE & ANALYTICS</small></div><button class="btn" id="closeAnalytics">إغلاق ×</button></div>
+  <div class="analytics-tools"><label style="font-size:10px;color:var(--muted)" for="analyticsDistrict">نطاق التحليل:</label><select id="analyticsDistrict"><option value="all">كل أحياء المدينة</option><option>وسط دبي</option><option>نخلة جميرا</option><option>السوفوه</option><option>الخوانيج</option><option>الخليج التجاري</option><option>جميرا</option></select><button class="btn primary" id="refreshAnalytics">تحديث التحليل</button><button class="btn" id="exportAnalytics">تصدير CSV</button></div>
+  <div class="analytics-kpis" style="margin-top:12px">
+   <div class="analytics-kpi"><small>إجمالي البلاغات</small><b id="anTotal">0</b><em>ضمن بيانات المحاكاة</em></div>
+   <div class="analytics-kpi"><small>نسبة الإكمال</small><b id="anCompletion">0%</b><em>بلاغات مكتملة من الإجمالي</em></div>
+   <div class="analytics-kpi"><small>بلاغات عالية الأولوية</small><b id="anHigh">0</b><em>تحتاج اهتمامًا أعلى</em></div>
+   <div class="analytics-kpi"><small>متوسط البلاغات لكل حي</small><b id="anAverage">0</b><em>حسب النطاق المحدد</em></div>
+  </div>
+  <div class="analytics-grid">
+   <div class="analytics-card"><h3>توزيع البلاغات حسب النوع</h3><div class="analytics-bars" id="typeAnalytics"></div></div>
+   <div class="analytics-card"><h3>حالة معالجة البلاغات</h3><div class="analytics-bars" id="statusAnalytics"></div></div>
+   <div class="analytics-card"><h3>الخريطة الحرارية للأحياء</h3><div class="analytics-heat" id="districtHeat"></div><div class="analytics-note">مؤشر كثافة البلاغات الافتراضية لكل حي، وليس قياسًا ميدانيًا أو جغرافيًا حقيقيًا.</div></div>
+   <div class="analytics-card"><h3>الأولوية التشغيلية</h3><div class="analytics-bars" id="priorityAnalytics"></div><div class="analytics-note">يتم احتساب المؤشرات من البلاغات المسجلة حاليًا في هذه النسخة.</div></div>
+  </div>
+  <div class="analytics-footer"><span>بيانات اصطناعية لمدينة نموذجية — لا تمثل إحصاءات مدينة حقيقية.</span><span id="analyticsUpdated">لم يتم التحديث بعد</span></div>
+ </div>
+</section>
+
+
+<section class="asset-overlay" id="assetOverlay" aria-hidden="true">
+ <div class="asset-shell">
+  <div class="asset-head"><div><h2>إدارة أصول وبنية المدينة</h2><small>CITY OS • ASSET & INFRASTRUCTURE MANAGEMENT</small></div><button class="btn" id="closeAssets">إغلاق ×</button></div>
+  <div class="asset-kpis">
+   <div class="asset-kpi"><small>إجمالي الأصول</small><b id="assetTotal">0</b></div>
+   <div class="asset-kpi"><small>مبانٍ ومرافق</small><b id="assetBuildings">0</b></div>
+   <div class="asset-kpi"><small>طرق</small><b id="assetRoads">0</b></div>
+   <div class="asset-kpi"><small>إنارة</small><b id="assetLights">0</b></div>
+  </div>
+  <div class="asset-tools"><input id="assetSearch" placeholder="ابحث برقم الأصل أو الاسم أو الحي..."/><select id="assetType"><option value="all">كل أنواع الأصول</option><option value="building">المباني</option><option value="facility">المرافق</option><option value="road">الطرق</option><option value="asset">أعمدة الإنارة</option></select><button class="btn primary" id="exportAssets">تصدير سجل الأصول CSV</button></div>
+  <div class="asset-table-wrap"><table class="asset-table"><thead><tr><th>رقم الأصل</th><th>الأصل</th><th>النوع</th><th>الحي</th><th>الحالة</th><th>الإدارة</th><th>التفاصيل</th></tr></thead><tbody id="assetRows"></tbody></table></div>
+  <div class="asset-foot">سجل تجريبي لأصول المدينة النموذجية. بيانات الفحص والصيانة توضيحية وليست سجلات ميدانية حقيقية.</div>
+ </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<section class="detail glass" id="detail">
+ <div class="detail-head"><h3 id="detailTitle">تفاصيل البلاغ</h3><button class="btn" id="closeDetail">إغلاق</button></div>
+ <p id="detailDesc"></p><div class="detail-grid">
+  <div><small id="labelId">المعرّف</small><b id="detailId">---</b></div><div><small>الحي / المنطقة</small><b id="detailDistrict">---</b></div>
+  <div><small id="labelDept">الجهة المسؤولة</small><b id="detailDept">---</b></div><div><small>الحالة التشغيلية</small><b id="detailStatus">---</b></div>
+  <div><small id="labelPriority">الأولوية / التصنيف</small><b id="detailPriority">---</b></div><div><small id="labelTeam">الفريق / آخر صيانة</small><b id="detailTeam">---</b></div>
+ </div>
+ <div id="statusEditor" style="margin-top:11px;display:none"><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:6px">تحديث حالة البلاغ</label>
+ <select id="statusSelect" style="width:100%;background:#071522;color:white;border:1px solid #29435a;border-radius:9px;padding:9px;font-family:inherit"><option>جديد</option><option>قيد المعالجة</option><option>تم الإسناد</option><option>مكتمل</option></select></div>
+</section>
+<section class="glass expo" id="expo"><h4>📱 امسح وأرسل بلاغًا</h4><div id="expoQR"></div><small id="expoUrl"></small><small id="expoNetName" style="margin-top:2px"></small><button class="btn" id="expoNet" style="margin-top:8px;width:100%;font-size:11px;display:none">⟲ جرّب عنوان شبكة آخر</button><div class="expo-stat"><b id="expoCount">--</b><span>بلاغ مفتوح الآن</span></div></section>
+<div class="glass caption" id="caption"></div>
+<div class="about-ov" id="aboutOv"><div class="about-sh">
+ <div class="ab-top"><div><h2 id="abName">CITY OS</h2><div class="ab-sub" id="abTag"></div></div><button class="ab-x" id="abClose" aria-label="إغلاق">✕</button></div>
+ <div class="about-tabs" id="abTabs"></div><div id="abBody"></div>
+ <div class="ab-foot"><a href="about.html" target="_blank">فتح صفحة «حول» الكاملة ↗</a></div>
+</div></div>
+<section class="glass scn" id="scnHud">
+ <div class="scn-top"><b id="scnName"></b><span id="scnClock">00:00</span></div>
+ <div class="scn-grid"><div><b id="scnRep">0</b><small>بلاغات</small></div><div><b id="scnUnits">0</b><small>فرق ميدانية</small></div><div><b id="scnTraf">0%</b><small>تأثر المرور</small></div><div><b id="scnClosed">0</b><small>أُغلقت</small></div></div>
+ <div class="scn-bar"><i id="scnBar"></i></div>
+ <div class="scn-log" id="scnLog"></div><div class="scn-sum" id="scnSum" style="display:none"></div>
+ <div class="scn-btns"><button class="btn" id="scnStop">⏹ إنهاء</button><button class="btn gold" id="scnAgain">🔁 سيناريو آخر</button></div>
+</section>
+<div class="about-ov" id="scnMenu"><div class="about-sh" style="max-width:600px">
+ <div class="ab-top"><div><h2>🚨 سيناريوهات الطوارئ</h2><div class="ab-sub">اختر حدثًا — تتتابع البلاغات وتنطلق الفرق ويتأثر المرور مباشرة</div></div><button class="ab-x" id="scnMenuX" aria-label="إغلاق">✕</button></div>
+ <div class="ab-grid" style="margin-top:16px;grid-template-columns:1fr 1fr">
+  <button class="scn-card" data-scn="flood"><span>🌊</span><b>فيضان</b><small>غمر مياه، مركبات عالقة، عطل إشارة، تسرب أنبوب — 4 بلاغات و4 فرق</small></button>
+  <button class="scn-card" data-scn="crash"><span>🚗</span><b>حادث تصادم</b><small>تصادم عند التقاطع المركزي، ازدحام خانق، عمود إنارة متضرر — 3 بلاغات و4 فرق</small></button>
+ </div></div></div>
+<div class="toolbar">
+ <button class="btn gold" id="showAssets">سجل الأصول</button>
+ <button class="btn primary" id="addIssue">＋ إضافة بلاغ</button>
+ <button class="btn" id="showList">قائمة البلاغات</button>
+ <button class="btn" id="showTraffic">حركة المرور</button>
+ <button class="btn gold" id="showCommand">مركز القيادة</button>
+ <button class="btn" id="showAnalytics">التحليلات الذكية</button>
+ <button class="btn" id="homeView">المدينة كاملة</button>
+ <button class="btn" id="topView">من الأعلى</button>
+ <button class="btn" id="spinBtn">تشغيل الحركة</button><button class="btn" id="dayNight">🌙 ليل</button><button class="btn" id="rainBtn">🌧️ مطر</button><button class="btn" id="fxBtn">✨ جودة عالية</button><button class="btn gold" id="expoBtn">🎪 وضع المعرض</button><button class="btn" id="aboutBtn">ℹ️ حول</button><button class="btn" id="scnBtn" style="background:#6b1f1f;border-color:#d64545">🚨 سيناريو طوارئ</button>
+</div>
+<div class="modal-wrap" id="modalWrap"><div class="modal">
+ <h2>إضافة بلاغ جديد</h2><p>اختر نوع المشكلة والموقع. يُسجَّل البلاغ في النظام فيظهر في لوحة المسؤول وصفحة التتبع وعلى كل الأجهزة.</p>
+ <form id="issueForm"><div class="form-grid">
+  <div class="field"><label>نوع المشكلة</label><select id="issueType"><option value="عطل في الطريق">عطل في الطريق</option><option value="إنارة شارع">إنارة شارع</option><option value="تراكم نفايات">تراكم نفايات</option><option value="تسرب مياه">تسرب مياه</option><option value="حدائق وأشجار">حدائق وأشجار</option></select></div>
+  <div class="field"><label>الموقع شرق / غرب</label><select id="issueX"><option value="-24">غرب المدينة</option><option value="-12">غرب الوسط</option><option value="0" selected>وسط دبي</option><option value="12">شرق الوسط</option><option value="24">شرق المدينة</option></select></div>
+  <div class="field"><label>الموقع شمال / جنوب</label><select id="issueZ"><option value="-24">جنوب المدينة</option><option value="-12">جنوب الوسط</option><option value="0" selected>وسط دبي</option><option value="12">شمال الوسط</option><option value="24">شمال المدينة</option></select></div>
+  <div class="field full"><label>وصف المشكلة</label><textarea id="issueDesc" placeholder="اكتب وصفًا مختصرًا للمشكلة..."></textarea></div>
+ </div><div class="modal-actions"><button type="button" class="btn" id="cancelModal">إلغاء</button><button class="btn primary" type="submit">إضافة إلى المدينة</button></div></form>
+</div></div>
+
+<script src="js/data.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/citymap.js"></script>
+<script src="js/about-content.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {EffectComposer} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x18283a);scene.fog=new THREE.FogExp2(0x18283a,.0048);
+const camera=new THREE.PerspectiveCamera(39,innerWidth/innerHeight,.1,500);camera.position.set(84,73,89);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#world').appendChild(renderer.domElement);
+const envTex=(function(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+ let gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#3f86cf');gr.addColorStop(.38,'#8cc0e8');gr.addColorStop(.5,'#f1e6cf');gr.addColorStop(.52,'#b79c72');gr.addColorStop(1,'#6e5a3e');g.fillStyle=gr;g.fillRect(0,0,1024,512);
+ const sun=g.createRadialGradient(300,150,0,300,150,150);sun.addColorStop(0,'rgba(255,250,225,1)');sun.addColorStop(.12,'rgba(255,240,200,.85)');sun.addColorStop(1,'rgba(255,230,180,0)');g.fillStyle=sun;g.fillRect(0,0,1024,512);
+ g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<26;i++){const x=Math.random()*1024,y=70+Math.random()*120;g.beginPath();g.ellipse(x,y,50+Math.random()*80,7+Math.random()*9,0,0,6.3);g.fill();}
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.PMREMGenerator(renderer).fromEquirectangular(t).texture;})();
+const FX={on:innerWidth>900};
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));
+composer.setPixelRatio(Math.min(devicePixelRatio,1.5));composer.setSize(innerWidth,innerHeight);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.14,.5,.95);composer.addPass(bloom);composer.addPass(new OutputPass());
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.rotateSpeed=.72;controls.zoomSpeed=.85;controls.panSpeed=.72;controls.maxPolarAngle=Math.PI/2.08;controls.minDistance=10;controls.maxDistance=155;controls.target.set(0,3.5,0);
+scene.add(new THREE.HemisphereLight(0xd8e9ff,0x35433b,2.05));
+const ambientFill=new THREE.AmbientLight(0xffffff,.24);scene.add(ambientFill);
+const key=new THREE.DirectionalLight(0xffe6c8,3.0);key.position.set(-28,45,25);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0005;key.shadow.normalBias=.04;key.shadow.camera.near=1;key.shadow.camera.far=160;key.shadow.camera.left=-55;key.shadow.camera.right=55;key.shadow.camera.top=55;key.shadow.camera.bottom=-55;scene.add(key);
+const fill=new THREE.PointLight(0x1b9eaa,32,75);fill.position.set(0,16,0);scene.add(fill);
+const root=new THREE.Group();scene.add(root);
+const layers={buildings:new THREE.Group(),roads:new THREE.Group(),parks:new THREE.Group(),facilities:new THREE.Group(),street:new THREE.Group(),issues:new THREE.Group(),heat:new THREE.Group()};Object.values(layers).forEach(g=>root.add(g));
+layers.heat.visible=false;
+let heatLock=false;
+const heatTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.45,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
+const heatGeo=new THREE.PlaneGeometry(1,1);
+const HEAT_COLOR={'عالية':0xff3b30,'متوسطة':0xffb02e,'منخفضة':0x35d07f};
+function rebuildHeat(){
+ layers.heat.children.forEach(m=>m.material.dispose());layers.heat.clear();
+ issueObjects.forEach(o=>{const d=o.userData;if(d.status==='مكتمل')return;
+  const size=d.priority==='عالية'?13:d.priority==='متوسطة'?9.5:7;
+  const m=new THREE.Mesh(heatGeo,new THREE.MeshBasicMaterial({map:heatTex,color:HEAT_COLOR[d.priority]||0xffb02e,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(o.position.x,.2,o.position.z);m.scale.set(size,size,1);layers.heat.add(m);});
+}
+const material=(c,r=.7,m=.12)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const groundMat=material(0x38563c,.98,.02),asphalt=material(0x202a32,.94,.02),sidewalk=material(0x879096,.88,.04),concrete=material(0x9ba4a6,.86,.05),glass=new THREE.MeshPhysicalMaterial({color:0x9bc8d5,emissive:0x1b3946,metalness:.58,roughness:.16,clearcoat:.8,clearcoatRoughness:.12}),green=material(0x286b50),trunk=material(0x684a35);
+function addBox(group,x,y,z,w,h,d,mat,userData){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y+h/2,z);o.castShadow=!!userData;o.receiveShadow=true;if(userData)o.userData=userData;group.add(o);return o;}
+(function(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#b99d6e';g.fillRect(0,0,256,256);
+ let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<5200;i++){const v=Math.floor(60+r()*55);g.fillStyle=`rgba(${v+95},${v+68},${v+20},${.16+r()*.22})`;g.fillRect(r()*256,r()*256,1+r()*2.2,1+r()*2.2);}
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(150,128,92,${.05+r()*.07})`;g.beginPath();g.arc(r()*256,r()*256,2+r()*7,0,6.3);g.fill();}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,26);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;groundMat.map=t;groundMat.color.set(0xffffff);groundMat.needsUpdate=true;})();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(170,170),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.15;floor.receiveShadow=true;root.add(floor);
+function sideWalks(p,v){for(let c=-24;c<=24;c+=16)for(const o of [-3.15,3.15]){if(v)addBox(layers.roads,p+o,-.005,c,.9,.18,8.8,sidewalk);else addBox(layers.roads,c,-.005,p+o,8.8,.18,.9,sidewalk);}}
+for(let p=-32;p<=32;p+=16){
+ addBox(layers.roads,p,-.02,0,5.2,.12,78,asphalt);
+ sideWalks(p,true);
+ addBox(layers.roads,0,-.02,p,78,.12,5.2,asphalt);
+ sideWalks(p,false);
+ for(let q=-34;q<=34;q+=5){addBox(layers.roads,p,.055,q,.13,.018,2.2,material(0xc6b98d));addBox(layers.roads,q,.055,p,2.2,.018,.13,material(0xc6b98d));}
+}
+// curving boulevard ring
+const ring=new THREE.Mesh(new THREE.RingGeometry(37,40,160),asphalt);ring.rotation.x=-Math.PI/2;ring.position.y=.02;layers.roads.add(ring);
+const innerRing=new THREE.Mesh(new THREE.RingGeometry(36.5,37.2,160),material(0x8a9695));innerRing.rotation.x=-Math.PI/2;innerRing.position.y=.03;layers.roads.add(innerRing);
+// Crosswalks and stop markings at the fictional city's intersections.
+const stripeMat=material(0xd8dedc,.85,0);
+for(let p=-32;p<=32;p+=16){for(let q=-32;q<=32;q+=16){for(let k=-2;k<=2;k++){
+ addBox(layers.roads,p+k*1.05,.075,q-3.7,.55,.025,1.5,stripeMat);
+ addBox(layers.roads,p+k*1.05,.075,q+3.7,.55,.025,1.5,stripeMat);
+ addBox(layers.roads,p-3.7,.075,q+k*1.05,1.5,.025,.55,stripeMat);
+ addBox(layers.roads,p+3.7,.075,q+k*1.05,1.5,.025,.55,stripeMat);
+}}}
+
+// Lane markings, raised medians, curb stones and traffic signal poles.
+const laneWhite=material(0xd5d9d7,.72,0),curbMat=material(0xb4b8b5,.8,.02),medianGreen=material(0x315f4a,.9,0);
+for(let p=-32;p<=32;p+=16){
+ for(let q=-34;q<=34;q+=7){
+  addBox(layers.roads,p-2.35,.075,q,.075,.018,2.4,laneWhite);addBox(layers.roads,p+2.35,.075,q,.075,.018,2.4,laneWhite);
+  addBox(layers.roads,q,.075,p-2.35,2.4,.018,.075,laneWhite);addBox(layers.roads,q,.075,p+2.35,2.4,.018,.075,laneWhite);
+ }
+ for(let c=-24;c<=24;c+=16){addBox(layers.roads,p,-.005,c,.16,.25,10,curbMat);addBox(layers.parks,p,.08,c,.62,.12,10,medianGreen);}
+ 
+}
+// Invisible interaction zones make each fictional road segment selectable without changing its appearance.
+const districtNames=['وسط دبي','نخلة جميرا','السوفوه','الخوانيج','الخليج التجاري','جميرا'];
+const hitRoadMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,color:0xffffff,side:THREE.DoubleSide});
+let roadIndex=0;
+for(let p=-32;p<=32;p+=16){
+ const vertical=addBox(layers.roads,p,.14,0,4.75,.035,72,hitRoadMat,{kind:'road',assetCode:'RD-'+String(++roadIndex).padStart(3,'0'),title:CityMap.STREETS.v[(p+32)/16],district:districtNames[(roadIndex-1)%districtNames.length],description:'مقطع طريق افتراضي قابل للإدارة ضمن شبكة طرق المدينة.',dept:'إدارة الطرق والنقل',status:'مفتوح للحركة',priority:'تصنيف: شريان حضري',team:'آخر فحص: 2026/12/01',floors:'—',area:'طول افتراضي 72 وحدة'});
+ vertical.raycast=THREE.Mesh.prototype.raycast;
+ const horizontal=addBox(layers.roads,0,.145,p,72,.035,4.75,hitRoadMat,{kind:'road',assetCode:'RD-'+String(++roadIndex).padStart(3,'0'),title:CityMap.STREETS.h[(p+32)/16],district:districtNames[(roadIndex-1)%districtNames.length],description:'مقطع طريق افتراضي قابل للإدارة ضمن شبكة طرق المدينة.',dept:'إدارة الطرق والنقل',status:'مفتوح للحركة',priority:'تصنيف: شارع رابط',team:'آخر فحص: 2026/12/01',area:'طول افتراضي 72 وحدة'});
+ horizontal.raycast=THREE.Mesh.prototype.raycast;
+}
+
+// Smart traffic signals: two directional heads at every fictional intersection.
+const trafficSignals=[];
+function createSignalHead(x,z,axis){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,3.0,8),material(0x263943,.48,.65));pole.position.set(x,1.5,z);layers.street.add(pole);
+ const housing=new THREE.Mesh(new THREE.BoxGeometry(.34,.82,.27),material(0x101a22,.4,.5));housing.position.set(x,3.0,z);layers.street.add(housing);
+ const bulbs=[];const colors=[0xff4d55,0xffc45c,0x42d68b];
+ colors.forEach((color,i)=>{const mat=new THREE.MeshStandardMaterial({color:0x26313a,emissive:color,emissiveIntensity:.03,roughness:.3});const bulb=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),mat);bulb.position.set(x,3.28-i*.27,z+.15);layers.street.add(bulb);bulbs.push({mesh:bulb,mat,color});});
+ return {axis,bulbs};
+}
+for(let p=-32;p<=32;p+=16){for(let q=-32;q<=32;q+=16){
+ const ns=createSignalHead(p+3.7,q+3.7,'ns');const ew=createSignalHead(p+4.35,q+3.7,'ew');trafficSignals.push({ns,ew,x:p,z:q});
+}}
+function lightSignal(head,state){head.bulbs.forEach((b,i)=>{const active=(state==='red'&&i===0)||(state==='yellow'&&i===1)||(state==='green'&&i===2);b.mat.emissiveIntensity=active?1.8:.025;b.mat.color.setHex(active?b.color:0x26313a);});}
+
+// city district areas and labels
+
+const centers=[[-8,-8],[20,-18],[-22,-18],[20,20],[-20,20],[0,26]];
+const districtColors=[0x22b7a8,0x71aa7c,0x579ad0,0x69b58c,0xd1a75d,0x9483c9];
+centers.forEach((c,i)=>{const disc=new THREE.Mesh(new THREE.CircleGeometry(7.8,48),new THREE.MeshBasicMaterial({color:districtColors[i],transparent:true,opacity:.055,side:THREE.DoubleSide}));disc.rotation.x=-Math.PI/2;disc.position.set(c[0],.015,c[1]);layers.parks.add(disc);
+const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#dcecf4';ctx.font='bold 40px Tahoma';ctx.textAlign='center';ctx.shadowColor='#07111d';ctx.shadowBlur=12;ctx.fillText(districtNames[i],256,78);const tex=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(c[0],10,c[1]);sp.scale.set(11,2.8,1);layers.facilities.add(sp);});
+// building palette and architectural detail
+const frondMat=material(0x2f7d43,.85,0),palmTrunk=material(0x8a6a4a,.9,0);
+const palette=[0x6b7680,0xcbbd9f,0x5f7a8a,0xd9d3c4,0x4d6270,0xb08a6b,0xa59d92,0xe2ddd0,0x8f6f5a,0x7d8a8f].map(c=>material(c,.62,.12));
+const roofMat=material(0x75848c,.6,.25);let buildingCount=0;const darkGlass=new THREE.MeshStandardMaterial({color:0x29495a,emissive:0x102b37,emissiveIntensity:.22,metalness:.48,roughness:.24});const litGlass=new THREE.MeshStandardMaterial({color:0xffdca0,emissive:0xffb95d,emissiveIntensity:.58,roughness:.28,metalness:.12});const lampMat=new THREE.MeshBasicMaterial({color:0xffd78c});
+// ===== واجهات دبي: زجاج عاكس + ألواح + نوافذ مضاءة ليلاً =====
+const facadeMats=[],facadeCache={};
+function facadeMat(kind,variant){
+ variant=variant||0;const key=kind+variant;
+ if(facadeCache[key])return facadeCache[key];
+ const P={blue:['#12303f','#7fb9d8','#1d5576','#07161f'],silver:['#6f828e','#e1eef5','#90abbc','#3b4b55'],bronze:['#40301d','#e6bd7c','#a97a42','#20160a'],sand:['#d3bf95','#26343f','#3c5366','#a8946a'],beige:['#c9b9a0','#2b3840','#46606c','#998a72'],pearl:['#e4e2da','#38505e','#5d7d8c','#b4b2aa'],navy:['#0c1c34','#5c86bd','#17396a','#050c18'],copper:['#43241a','#e0a17c','#9a5a3c','#1d0f0a'],charcoal:['#171c21','#8d9ca8','#3a444d','#090b0e'],green:['#12342f','#93cabd','#2c6b60','#071a17']}[kind];
+ const N=8,S=64,c=document.createElement('canvas');c.width=c.height=N*S;const g=c.getContext('2d');
+ const e=document.createElement('canvas');e.width=e.height=N*S;const ge=e.getContext('2d');ge.fillStyle='#000';ge.fillRect(0,0,N*S,N*S);
+ g.fillStyle=P[0];g.fillRect(0,0,N*S,N*S);
+ let sd=(kind.length*97+13)*(variant+3);const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ const sandy=['sand','beige','pearl'].includes(kind);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const px=i*S,py=j*S,mx=sandy?14:3,spandrel=sandy?0:14;
+  // لوح الزجاج: تدرج يعكس السماء من الأعلى إلى الأسفل مع تباين عشوائي لكل لوح
+  const gr=g.createLinearGradient(px,py,px,py+S-spandrel);gr.addColorStop(0,P[1]);gr.addColorStop(.55,P[2]);gr.addColorStop(1,P[0]);
+  g.globalAlpha=.62+r()*.38;g.fillStyle=gr;g.fillRect(px+mx,py+2,S-2*mx,S-spandrel-3);g.globalAlpha=1;
+  if(!sandy){g.fillStyle='rgba(255,255,255,'+(.05+r()*.12)+')';g.beginPath();g.moveTo(px+mx,py+2);g.lineTo(px+mx+S*.5,py+2);g.lineTo(px+mx,py+S*.55);g.fill();
+   g.fillStyle='rgba(0,0,0,.38)';g.fillRect(px,py+S-spandrel,S,spandrel);}   // لوح معتم بين الأدوار
+  else{g.fillStyle='rgba(120,100,60,.35)';g.fillRect(px,py+S-6,S,6);g.fillStyle='rgba(255,240,210,.25)';g.fillRect(px+mx-3,py+2,S-2*mx+6,3);}
+  if(r()<.3){ge.fillStyle=r()<.75?'#ffc474':'#d6ebff';ge.globalAlpha=.55+r()*.45;ge.fillRect(px+mx+3,py+6,S-2*mx-6,S-spandrel-14);ge.globalAlpha=1;}
+ }
+ g.strokeStyle=P[3];g.lineWidth=3;for(let i=0;i<=N;i++){g.beginPath();g.moveTo(i*S,0);g.lineTo(i*S,N*S);g.stroke();}
+ g.lineWidth=2;for(let i=0;i<=N;i++){g.beginPath();g.moveTo(0,i*S);g.lineTo(N*S,i*S);g.stroke();}
+ const map=new THREE.CanvasTexture(c),em=new THREE.CanvasTexture(e);
+ [map,em].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;});
+ const m=new THREE.MeshStandardMaterial({map,emissiveMap:em,emissive:0xffffff,emissiveIntensity:.05,metalness:sandy?.06:.7,roughness:sandy?.78:.16});
+ m.envMap=envTex;m.envMapIntensity=sandy?.35:1.5;
+ m.userData.kind=kind;m.userData.sandy=sandy;facadeMats.push(m);return facadeCache[key]=m;
+}
+// صندوق بإحداثيات نسيج مضبوطة (كل 8 خلايا نافذة = ‎2.6×3.2 وحدة)
+function facadeBox(x,y,z,w,h,d,kind,ud,variant){
+ const ox=Math.abs(Math.sin(x*12.9+z*7.3))%1,oy=Math.abs(Math.sin(x*3.1+z*9.7))%1;variant=variant===undefined?(Math.abs(Math.round(x*3+z*5))%2):variant;
+ const geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv,KU=1/(8*.34),KV=1/(8*.4);
+ const dims=[[d,h],[d,h],[0,0],[0,0],[w,h],[w,h]];
+ for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;
+  if(f===2||f===3){uv.setXY(i,.02,.02);}else uv.setXY(i,uv.getX(i)*dims[f][0]*KU+ox,uv.getY(i)*dims[f][1]*KV+oy);}
+ const mats=[0,1,2,3,4,5].map(f=>(f===2||f===3)?roofMat:facadeMat(kind,variant));
+ const o=new THREE.Mesh(geo,mats);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;if(ud)o.userData=ud;layers.buildings.add(o);return o;
+}
+const crownMat=new THREE.MeshBasicMaterial({color:0x7fe9ff});
+const roofCount={pad:0,dome:0};
+function roofFinish(x,y,z,w,d,style,kind,h,rot){
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;layers.buildings.add(g);
+ const stone=material(['sand','beige'].includes(kind)?0xc9b58e:kind==='bronze'||kind==='copper'?0x9c7450:0xaebcc2,.45,.45);
+ const box=(bw,bh,bd,px,py,pz,m)=>{const o=addBox(g,px,py,pz,bw,bh,bd,m);o.castShadow=true;return o;};
+ const rim=()=>{for(const s of [-1,1]){box(w,.22,.07,0,0,s*(d/2-.035),stone);box(.07,.22,d,s*(w/2-.035),0,0,stone);}};
+ box(w*1.02,.08,d*1.02,0,-.04,0,stone);
+ if(style===0&&h>12){const a=Math.min(1.4,h*.04);[[.82,0],[.62,a],[.42,a*2]].forEach(([f,py])=>{facadeBox(0,py,0,w*f,a,d*f,kind);const o=layers.buildings.children.at(-1);g.add(o);box(w*f*1.04,.08,d*f*1.04,0,py+a,0,stone);});}
+ else if(style===1&&h>10){const ph=Math.min(2,h*.055),geo=new THREE.CylinderGeometry(.18,.707,ph,4);geo.rotateY(Math.PI/4);const o=new THREE.Mesh(geo,stone);o.scale.set(w,1,d);o.position.y=ph/2;o.castShadow=true;g.add(o);}
+ else if(style===2&&h>13){rim();for(let i=0;i<3;i++)box(w*.9,.3+i*.28,d*.28,0,0,(i-1)*d*.3,stone);}
+ else if(style===3&&h>20&&roofCount.pad<6){roofCount.pad++;const r=Math.min(w,d)*.48,white=material(0xf5f2e7,.6,0);
+  const deck=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.14,32),material(0x43545d,.72,.22));deck.position.y=.07;g.add(deck);
+  for(const s of [-1,1])box(r*.16,.03,r*.9,s*r*.3,.14,0,white);box(r*.6,.03,r*.16,0,.14,0,white);}
+ else if(style===4&&h<=22&&roofCount.dome<12){roofCount.dome++;rim();const o=new THREE.Mesh(new THREE.SphereGeometry(Math.min(w,d)*.42,24,10,0,Math.PI*2,0,Math.PI/2),stone);o.scale.y=.55;g.add(o);}
+ else if(style===5){rim();box(w*.4,.12,d*.7,-w*.22,0,0,material(0x3e8058,.92,0));box(w*.32,.06,d*.45,w*.22,0,-d*.15,material(0x2fb4cf,.15,.2));box(w*.36,.05,d*.24,w*.22,.45,d*.26,stone);for(const s of [-1,1])box(.05,.45,.05,w*.22+s*w*.15,0,d*.26,stone);}
+ else{rim();box(w*.42,.38,d*.38,0,0,0,stone);}
+}
+function makeBuilding(x,z,w,d,h,idx){
+ const districtIndex=(Math.abs(Math.round(x/16)+Math.round(z/16)))%districtNames.length;
+ const names=['برج سكني','مبنى تجاري','مجمع إداري','مبنى متعدد الاستخدام'];
+ const kinds=['blue','silver','bronze','blue','sand','silver','blue','bronze','sand','blue'];
+ const themes=[['blue','silver','navy'],['sand','beige','bronze'],['pearl','silver','green'],['charcoal','navy','copper']];
+ const theme=themes[districtIndex%4],kind=h<=9?['sand','beige','pearl'][idx%3]:theme[idx%3];
+ const tall=h>26,mid=!tall&&h>16,twist=!tall&&h>12&&h<=22&&idx%7===3;
+ const hb=tall?h*.42:twist?3:mid?h*.64:h;
+ const ud={kind:'building',assetCode:'BLD-'+String(buildingCount+1).padStart(4,'0'),title:tall?'برج شاهق':names[idx%names.length],district:districtNames[districtIndex],description:'أصل عمراني ضمن النسيج الحضري لمدينة CITY OS DUBAI.',dept:'إدارة الأصول والمباني',status:'يعمل بصورة طبيعية',priority:'استخدام '+(h>18?'مرتفع':'اعتيادي'),team:'آخر فحص: 2026/11/18',floors:Math.max(1,Math.round(h/3)),area:Math.round(w*d*10)+' م²'};
+ // Distinct silhouettes: occasional circular/hexagonal towers break the repeated box profile.
+ let b;
+ if(h>12 && idx%11===5){
+  const radius=Math.min(w,d)*.61;
+  b=new THREE.Mesh(new THREE.CylinderGeometry(radius*.92,radius,hb,16,1),facadeMat(kind,idx%3));
+  b.position.set(x,.12+hb/2,z);b.castShadow=true;b.receiveShadow=true;b.userData=ud;layers.buildings.add(b);w=d=radius*1.25;
+ }else if(h>10 && idx%13===8){
+  const radius=Math.min(w,d)*.66;
+  b=new THREE.Mesh(new THREE.CylinderGeometry(radius*.9,radius,hb,8,1),facadeMat(kind,idx%3));
+  b.position.set(x,.12+hb/2,z);b.castShadow=true;b.receiveShadow=true;b.userData=ud;layers.buildings.add(b);w=d=radius*1.25;
+ }else b=facadeBox(x,.12,z,w,hb,d,kind,ud);
+ if(!makeBuilding.ao){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,10,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);makeBuilding.ao=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false});}
+ const ao=new THREE.Mesh(new THREE.PlaneGeometry(w+3.4,d+3.4),makeBuilding.ao);ao.rotation.x=-Math.PI/2;ao.position.set(x,.135,z);layers.buildings.add(ao);
+ const roofGlass=new THREE.MeshStandardMaterial({color:0x78b8c5,emissive:0x163d49,emissiveIntensity:.18,metalness:.48,roughness:.22});
+ let top=.12+hb;
+ // Premium skyline profiles: stepped setbacks, no exposed vertical spikes or loose roof columns.
+ if(tall && !makeBuilding.burj && Math.hypot(x,z)<22){
+  makeBuilding.burj=b;
+  const tiers=[{f:1,h:.22},{f:.92,h:.17},{f:.83,h:.16},{f:.73,h:.14},{f:.62,h:.12}];
+  const remain=Math.max(2,h-hb),unit=remain/tiers.reduce((a,t)=>a+t.h,0);
+  tiers.forEach((t,i)=>{
+   const th=t.h*unit,ww=w*t.f,dd=d*t.f;
+   facadeBox(x,top,z,ww,th,dd,'silver',null,i%2);
+   const ledge=new THREE.Mesh(new THREE.BoxGeometry(ww*1.035,.10,dd*1.035),material(0x9db8c0,.34,.58));
+   ledge.position.set(x,top+th-.04,z);layers.buildings.add(ledge);
+   top+=th;
+  });
+ }else if(tall){
+  const tiers=[{f:.96,h:.25},{f:.9,h:.22},{f:.83,h:.19},{f:.76,h:.16},{f:.68,h:.12}];
+  const remain=Math.max(1.8,h-hb),unit=remain/tiers.reduce((a,t)=>a+t.h,0);
+  tiers.forEach((t,i)=>{
+   const th=t.h*unit;
+   facadeBox(x,top,z,w*t.f,th,d*t.f,kind,null,i%2);
+   const edge=new THREE.Mesh(new THREE.BoxGeometry(w*t.f*1.025,.075,d*t.f*1.025),material(0x829ba4,.38,.55));
+   edge.position.set(x,top+th-.035,z);layers.buildings.add(edge);
+   top+=th;
+  });
+ }else if(twist){
+  const n=8,sh=(h-hb)/n;for(let i=0;i<n;i++){const f=1-i*.035,seg=facadeBox(x,top,z,w*.82*f,sh+.025,d*.82*f,kind);seg.rotation.y=i*.055;seg.position.y=top+sh/2;top+=sh;}
+ }else if(mid){
+  const th=(h-hb);
+  facadeBox(x,top,z,w*.78,th*.72,d*.78,kind);top+=th*.72;
+  facadeBox(x,top,z,w*.61,th*.28,d*.61,kind);top+=th*.28;
+ }
+ // قاعدة (podium) ومحلات أرضية
+ const shopMat=new THREE.MeshStandardMaterial({color:0x6caab2,emissive:0x14383d,emissiveIntensity:.35,metalness:.25,roughness:.22});
+ const shop=new THREE.Mesh(new THREE.BoxGeometry(w*.9,1.0,.055),shopMat);shop.position.set(x,.78,z+d/2+.045);layers.buildings.add(shop);
+ addBox(layers.buildings,x,1.34,z+d/2+.17,w*.98,.10,.34,material(0x354d58,.42,.48)).castShadow=false;
+ addBox(layers.buildings,x,h<=12?hb+.12:.12,z,w+.12,.18,d+.12,roofMat).castShadow=false;
+ // Architectural finish: corner fins, podium glazing, floor reveals and a refined roof crown.
+ const trimMat=material(kind==='sand'?0xc9b58e:0x9db5c0,.38,.62);
+ const finW=Math.max(.035,Math.min(.065,w*.022));
+ // Thin corner reveals stay flush with the facade; no rods protrude above the roof.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(finW,hb*.88,finW),trimMat);
+  fin.position.set(x+sx*(w/2-.04),.2+hb*.44,z+sz*(d/2-.04));fin.castShadow=true;layers.buildings.add(fin);
+ }
+ if(h>9){
+  const bandMat=material(0x718994,.42,.55);
+  for(let yy=3.2;yy<hb;yy+=3.2){
+   const band=new THREE.Mesh(new THREE.BoxGeometry(w+.035,.045,d+.035),bandMat);
+   band.position.set(x,.12+yy,z);layers.buildings.add(band);
+  }
+ }
+ // A small recessed entrance canopy and a glazed lobby make the street-level scale legible.
+ const lobby=new THREE.Mesh(new THREE.BoxGeometry(w*.58,1.45,.045),new THREE.MeshPhysicalMaterial({color:0x9bd4dc,metalness:.35,roughness:.16,transparent:true,opacity:.82,clearcoat:1}));
+ lobby.position.set(x,.88,z+d/2+.065);layers.buildings.add(lobby);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.12,.72),material(0x536d78,.35,.55));
+ canopy.position.set(x,1.62,z+d/2+.32);canopy.castShadow=true;layers.buildings.add(canopy);
+ const tf=tall?(makeBuilding.burj===b?.62:.68):twist?.62:mid?.61:1;
+ roofFinish(x,top,z,w*tf,d*tf,idx%7,kind,h,twist?.385:0);
+ buildingCount++;return b;
+}
+let seed=20261212;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const parkBlocks=['-8,-8','24,24','-24,24','8,-24'],facBlocks=['8,8','-8,8','8,-8','-24,-8','-8,-24'];
+// High-density Dubai-style masterplan: five-by-five parcels in each urban block.
+// Narrow footprints, varied tower heights and planted courtyards create a continuous city fabric.
+for(const bx of [-24,-8,8,24])for(const bz of [-24,-8,8,24]){
+ const kk=bx+','+bz;
+ addBox(layers.roads,bx,0,bz,8.7,.1,8.7,material(parkBlocks.includes(kk)?0x3f7a4d:0x6a7378,.9,.02));
+ if(parkBlocks.includes(kk)){
+  const pathMat=material(0xb9b7a5,.92,0);
+  addBox(layers.parks,bx,.075,bz,7.7,.035,.72,pathMat);
+  addBox(layers.parks,bx,.076,bz,.72,.036,7.7,pathMat);
+  // Layered landscaping and small plaza furniture around the park cross.
+  for(const [tx,tz] of [[-3,-3],[0,-3],[3,-3],[-3,0],[3,0],[-3,3],[0,3],[3,3]])makeTree(bx+tx,bz+tz);
+  const benchMat=material(0x536d73,.72,.18);
+  for(const a of [-2.2,2.2]){addBox(layers.parks,bx+a,.28,bz,1.15,.12,.32,benchMat);addBox(layers.parks,bx+a,.42,bz,.12,.22,.32,benchMat);}
+  continue;
+ }
+ if(facBlocks.includes(kk))continue;
+ const parcel=[-3.35,-1.65,0,1.65,3.35];
+ for(let ix=0;ix<parcel.length;ix++)for(let iz=0;iz<parcel.length;iz++){
+  const ox=parcel[ix],oz=parcel[iz];
+  const x=bx+ox+(rnd()-.5)*.24,z=bz+oz+(rnd()-.5)*.24,r=rnd();
+  if(Math.hypot(x,z)>35)continue;
+  if(r<.055){makeTree(x,z);continue;}
+  const dist=Math.hypot(x,z),axis=Math.abs(x)+Math.abs(z);
+  // A strong central skyline with medium-density residential/commercial edges.
+  let hh=dist<15?20+rnd()*23:dist<26?11+rnd()*19:6+rnd()*11;
+  if((ix+iz)%5===0 && dist<29)hh+=5+rnd()*7;
+  const bw=1.55+rnd()*.38,bd=1.52+rnd()*.38;
+  hh*=.48;
+  makeBuilding(x,z,bw,bd,hh,Math.floor(rnd()*palette.length));
+ }
+}
+
+// Outer expansion district: a wider, denser urban edge with feeder boulevards and mid-rise landmarks.
+{
+ const beltMat=material(0x293740,.92,.04),beltLine=material(0xb7c4c0,.72,.05);
+ const outerRoad=new THREE.Mesh(new THREE.RingGeometry(42.2,45.4,192),beltMat);
+ outerRoad.rotation.x=-Math.PI/2;outerRoad.position.y=.035;layers.roads.add(outerRoad);
+ const curb=new THREE.Mesh(new THREE.RingGeometry(41.9,42.25,192),beltLine);
+ curb.rotation.x=-Math.PI/2;curb.position.y=.06;layers.roads.add(curb);
+ const outerCount=64;
+ for(let i=0;i<outerCount;i++){
+  const a=i/outerCount*Math.PI*2,rad=48+(i%4)*1.15;
+  const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+  const h=5+(i%9)*.6+(i%7===0?3:0);
+  const w=2.15+(i%3)*.22,d=2.0+(i%4)*.18;
+  // Alternate broad podium parcels with slimmer glass mid-rises.
+  const podium=addBox(layers.buildings,x,.12,z,w*1.22,.72,d*1.22,material(0x7d8b8e,.72,.12));
+  podium.castShadow=true;
+  makeBuilding(x,z,w,d,h, (i*3)%palette.length);
+  if(i%4===0){
+   const grove=new THREE.Mesh(new THREE.CircleGeometry(1.15,20),material(0x3d754d,.92,0));
+   grove.rotation.x=-Math.PI/2;grove.position.set(x+Math.cos(a+1.1)*3.1,.12,z+Math.sin(a+1.1)*3.1);layers.parks.add(grove);
+   makeTree(x+Math.cos(a+1.1)*3.1,z+Math.sin(a+1.1)*3.1);
+  }
+ }
+}
+{
+ const road=material(0x293740,.92,.04);
+ for(const r of [54,66,78]){const m=new THREE.Mesh(new THREE.RingGeometry(r-1,r+1,160),road);m.rotation.x=-Math.PI/2;m.position.y=.02;layers.roads.add(m);}
+ for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,o=addBox(layers.roads,Math.cos(a)*62,-.02,Math.sin(a)*62,34,.05,2,road);o.rotation.y=-a;}
+ const lots={},q=new THREE.Object3D();
+ [[57.5,.95],[62.5,.8],[69.5,.6],[74.5,.45]].forEach(([r,k],ring)=>{const n=Math.floor(r*1.5);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;
+  if(Array.from({length:8},(_,j)=>(j+.5)*Math.PI/4).some(v=>Math.abs(a-v)<3/r))continue;
+  const kind=['blue','sand','pearl','green','beige','silver'][(Math.floor(a*4/Math.PI)+i%2)%6],h=(3+(i*7+ring*3)%9*.7)*k;
+  const l=lots[kind]||(lots[kind]=[]),w=1.8+(i%3)*.3;l.push([r,a,w,h,0]);if(i%3===0)l.push([r,a,w*.65,h*.35,h]);}});
+ for(const [kind,l] of Object.entries(lots)){const f=facadeMat(kind,0),m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),[f,f,roofMat,roofMat,f,f],l.length);
+  l.forEach(([r,a,w,h,y],i)=>{q.position.set(Math.cos(a)*r,y+h/2+.05,Math.sin(a)*r);q.rotation.y=-a;q.scale.set(w,h,w);q.updateMatrix();m.setMatrixAt(i,q.matrix);});
+  m.castShadow=m.receiveShadow=true;layers.buildings.add(m);}
+}
+function makePalm(x,z,hgt){
+ hgt=hgt||(3.5+((Math.abs(Math.round(x*7+z*13))%5)*.38));
+ const lean=((Math.abs(Math.round(x*3+z*5))%7)-3)*.018;
+ const trunkGeo=new THREE.CylinderGeometry(.16,.24,hgt,10,5);const trunkMesh=new THREE.Mesh(trunkGeo,palmTrunk);
+ trunkMesh.position.set(x+lean*hgt*.5,hgt/2,z);trunkMesh.castShadow=true;layers.parks.add(trunkMesh);
+ const crownX=x+lean*hgt;const crownY=hgt-.08;
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),material(0x9b7545,.8,0));crown.position.set(crownX,crownY,z);layers.parks.add(crown);
+ const leafMats=[material(0x286b3d,.82,0),material(0x347e49,.82,0),material(0x438b50,.82,0)];
+ for(let f=0;f<10;f++){
+  const a=f/10*Math.PI*2,down=.34+(f%3)*.09,len=1.35+(f%4)*.13;
+  const leaf=new THREE.Mesh(new THREE.ConeGeometry(.15,len,7,2),leafMats[f%3]);
+  leaf.position.set(crownX+Math.cos(a)*len*.42,crownY-.32-down*.45,z+Math.sin(a)*len*.42);
+  leaf.rotation.z=-Math.cos(a)*.72;leaf.rotation.x=Math.sin(a)*.72;leaf.rotation.y=a;leaf.castShadow=true;layers.parks.add(leaf);
+ }
+}
+function makeTree(x,z){
+ if(Math.abs(Math.round(x*5+z*11))%4===0){makePalm(x,z);return;}
+ const greens=[0x347c57,0x3f8a4d,0x2d6e4a,0x528b55],crownMat=material(greens[Math.abs(Math.round(x+z))%greens.length],.9,0);
+ const sc=.9+(Math.abs(Math.round(x*9+z*4))%4)*.13;
+ const trunkMesh=new THREE.Mesh(new THREE.CylinderGeometry(.12*sc,.2*sc,1.35*sc,9),trunk);
+ trunkMesh.position.set(x,.675*sc,z);trunkMesh.castShadow=true;layers.parks.add(trunkMesh);
+ // Layered, overlapping canopy volumes create a fuller natural crown instead of a single low-poly ball.
+ const clusters=[[0,1.55,0,.72],[-.38,1.48,.12,.52],[.38,1.52,-.12,.54],[.02,1.98,.08,.52],[-.18,1.78,-.34,.42]];
+ for(const [dx,dy,dz,r] of clusters){const crown=new THREE.Mesh(new THREE.SphereGeometry(r*sc,16,12),crownMat);crown.position.set(x+dx*sc,dy*sc,z+dz*sc);crown.scale.set(1.08,.88,1);crown.castShadow=true;layers.parks.add(crown);}
+}
+document.querySelector('#buildingMetric').textContent=buildingCount;
+// Small cars with windows, wheels and lights on the fictional streets.
+const carPaint=[0xc6d0d2,0x263b50,0x9d554a,0xd2a84e,0x477c78,0x39434c].map(c=>material(c,.32,.5));
+const tireMat=material(0x111820,.95,0), carGlass=new THREE.MeshStandardMaterial({color:0x263f50,metalness:.55,roughness:.18});
+const trafficCars=[];
+function makeCar(x,z,rotation=0,index=0){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.55,.48,2.65),carPaint[index%carPaint.length]);body.position.y=.55;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.22,.48,1.35),carGlass);cabin.position.set(0,.99,-.12);g.add(cabin);
+ for(const sx of [-1,1])for(const sz of [-.83,.83]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,12),tireMat);wheel.rotation.z=Math.PI/2;wheel.position.set(sx*.79,.32,sz);g.add(wheel);}
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.05),new THREE.MeshBasicMaterial({color:0xffe8ae}));head.position.set(-.43,.58,1.34);g.add(head);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.05),new THREE.MeshBasicMaterial({color:0xff514c}));tail.position.set(.43,.58,-1.34);g.add(tail);
+ g.position.set(x,.08,z);g.rotation.y=rotation;layers.street.add(g);trafficCars.push({mesh:g,axis:(Math.abs(rotation)<.1||Math.abs(rotation-Math.PI)<.1)?'z':'x',lane:(Math.abs(rotation)<.1||Math.abs(rotation-Math.PI)<.1)?x:z,direction:(rotation===0||rotation===Math.PI/2)?1:-1,speed:3.0+(index%4)*.22,currentSpeed:0});
+}
+let ci=0;for(const p of [-32,-16,0,16,32])for(const q of [-26,-6,14]){const o=((ci++)%3)*3;makeCar(p-1.6,q+o,0,ci);makeCar(p+1.6,q+8-o,Math.PI,ci+1);makeCar(q+o,p+1.6,Math.PI/2,ci+2);makeCar(q+8-o,p-1.6,-Math.PI/2,ci+3);}
+const benchMat=material(0x876746,.7,0),metalMat=material(0x71858c,.42,.65);
+for(const [x,z] of [[-8,-8],[24,24],[-24,24],[8,-24]]){
+ for(let i=0;i<2;i++){addBox(layers.street,x-2+i*4,.48,z+3,1.5,.12,.42,benchMat);addBox(layers.street,x-2+i*4,.75,z+3.18,1.5,.48,.10,benchMat);}
+ const bin=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.75,12),material(0x287b78,.5,.25));bin.position.set(x+3,.48,z+2);layers.street.add(bin);
+}
+// public squares, gardens, paths, fountains
+for(const [x,z] of [[-8,-8],[24,24],[-24,24],[8,-24]]){
+ const lawn=new THREE.Mesh(new THREE.BoxGeometry(8.2,.18,8.2),green);lawn.position.set(x,.02,z);lawn.receiveShadow=true;layers.parks.add(lawn);
+ for(let i=0;i<7;i++)makeTree(x-3+(i%4)*2,z-2+Math.floor(i/4)*3);
+ const fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.25,.22,24),material(0x8aa7ac,.3,.5));fountain.position.set(x,.22,z);layers.parks.add(fountain);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(.8,32),new THREE.MeshPhysicalMaterial({color:0x54c5d5,metalness:.42,roughness:.12,transparent:true,opacity:.88,clearcoat:1,emissive:0x0b4250}));water.rotation.x=-Math.PI/2;water.position.set(x,.35,z);layers.parks.add(water);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.12,.09,8,40),material(0xc0c9c5,.3,.48));rim.rotation.x=Math.PI/2;rim.position.set(x,.34,z);layers.parks.add(rim);
+ // Low ornamental shrubs around the plaza perimeter.
+ for(let s=0;s<8;s++){const a=s/8*Math.PI*2,shrub=new THREE.Mesh(new THREE.SphereGeometry(.34,12,9),material(s%2?0x397d4b:0x4b9258,.92,0));shrub.position.set(x+Math.cos(a)*3.25,.36,z+Math.sin(a)*3.25);shrub.scale.y=.72;layers.parks.add(shrub);}
+}
+// street lights and tiny lamp heads
+for(let p=-32;p<=32;p+=16){for(let q=-30;q<=30;q+=10){
+ for(const [x,z] of [[p+3.7,q],[q,p-3.7]]){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.1,8),material(0x536a76,.4,.7));pole.position.set(x,1.55,z);layers.street.add(pole);
+ const arm=addBox(layers.street,x+.35,3.0,z,.8,.07,.07,material(0x536a76));const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),lampMat);lamp.position.set(x+.7,3,z);layers.street.add(lamp);
+ }} }
+// Clickable streetlight assets: transparent hit volumes preserve the original pole visuals.
+const hitAssetMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+let lightIndex=0;
+for(let p=-32;p<=32;p+=16){for(let q=-30;q<=30;q+=10){
+ for(const [x,z] of [[p+3.7,q],[q,p-3.7]]){
+  const hit=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,4.2,8),hitAssetMat);hit.position.set(x,2,z);
+  hit.userData={kind:'asset',assetType:'إنارة شارع',assetCode:'LGT-'+String(++lightIndex).padStart(3,'0'),title:'عمود إنارة ذكي',district:districtNames[(lightIndex-1)%districtNames.length],description:'وحدة إنارة افتراضية مرتبطة بشبكة الإنارة العامة. يمكن متابعة حالتها وسجل صيانتها.',dept:'إدارة الإنارة العامة',status:lightIndex%9===0?'يحتاج إلى فحص':'يعمل بصورة طبيعية',priority:'قدرة تشغيلية 100W',team:'آخر صيانة: 2026/10/24'};
+  layers.street.add(hit);
+ }
+}}
+// تفاصيل الشارع: أشجار ونخيل على الأرصفة، مظلات حافلات، وحاويات نفايات
+for(const p of [-32,-16,0,16,32])for(const c of [-24,-8,8,24]){
+ for(const sg of [-1,1]){if(Math.hypot(p+sg*3.4,c-3.2)<36)makeTree(p+sg*3.4,c-3.2);}
+ if(Math.abs(p/16+c/8)%2===1&&Math.hypot(p,c)<34){
+  const sx=p+3.2,sz=c+2.6,roofM=material(0x3b4b55,.5,.5);
+  addBox(layers.street,sx+.05,2.0,sz,1.7,.08,.75,roofM);
+  addBox(layers.street,sx+.46,.18,sz-.3,.05,1.9,.05,roofM);addBox(layers.street,sx+.46,.18,sz+.3,.05,1.9,.05,roofM);
+  addBox(layers.street,sx+.5,.9,sz,.04,1.05,.62,new THREE.MeshStandardMaterial({color:0x9ec7d4,transparent:true,opacity:.45,roughness:.1}));
+  addBox(layers.street,sx,.52,sz,1.2,.07,.3,material(0x876746,.7,0));
+ }
+ const bin=new THREE.Mesh(new THREE.CylinderGeometry(.2,.23,.7,10),material(0x3f6f5e,.55,.2));bin.position.set(p-3.2,.45,c+1.5);layers.street.add(bin);
+}
+// Civic facilities with distinctive forms
+const facilities=[
+{x:8,z:8,w:6,d:6,h:22,name:'برج القيادة الذكية',dept:'مركز القيادة',district:'وسط دبي',color:0x168e91},
+{x:-8,z:8,w:5.5,d:5.5,h:6,name:'مركز الخدمات البلدية',dept:'الخدمات العامة',district:'السوفوه',color:0x4d9ac6},
+{x:8,z:-8,w:6.5,d:5.5,h:8,name:'مستشفى المدينة',dept:'الصحة',district:'الخليج التجاري',color:0x5a8ebc},
+{x:-24,z:-8,w:7,d:5.5,h:5,name:'محطة النقل الذكي',dept:'النقل',district:'جميرا',color:0xc4944c},
+{x:-8,z:-24,w:6.5,d:5.5,h:8,name:'مركز الطاقة',dept:'الطاقة والمرافق',district:'الخوانيج',color:0x777fc2}
+];
+facilities.forEach((f,i)=>{
+ const base=addBox(layers.facilities,f.x,.12,f.z,f.w,f.h,f.d,material(f.color,.34,.32),{kind:'facility',assetCode:'FAC-'+String(i+1).padStart(3,'0'),title:f.name,district:f.district,dept:f.dept,description:'مرفق عام افتراضي داخل مدينة العرض الخيالية، مرتبط بمنظومة الأصول والخدمات.',status:'يعمل بصورة طبيعية',priority:'مرفق حيوي',team:'آخر فحص: 2026/11/30'});
+ // Civic facade panels, transparent curtain-wall strips and a projecting entrance canopy.
+ const glassM=new THREE.MeshPhysicalMaterial({color:0x9bd7e0,metalness:.42,roughness:.14,transparent:true,opacity:.78,clearcoat:1});
+ for(const side of [-1,1]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(f.w*.72,Math.max(1,f.h*.68),.055),glassM);
+  panel.position.set(f.x,.2+Math.max(1,f.h*.68)/2,f.z+side*(f.d/2+.035));layers.facilities.add(panel);
+ }
+ const podium=new THREE.Mesh(new THREE.BoxGeometry(f.w*1.08,.28,f.d*1.08),material(0x9eabb0,.48,.32));podium.position.set(f.x,.25,f.z);layers.facilities.add(podium);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(f.w*.72,.16,1.0),material(0x253f50,.32,.6));canopy.position.set(f.x,1.75,f.z+f.d/2+.42);canopy.castShadow=true;layers.facilities.add(canopy);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(f.w*.72,.22,f.d*.72),roofMat);roof.position.set(f.x,.12+f.h+.12,f.z);layers.facilities.add(roof);
+ // Distinct rooftop identity marker; kept separate from the clickable facility body.
+ const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.55,10),new THREE.MeshStandardMaterial({color:0x20d5c3,emissive:0x087f78,emissiveIntensity:.7,metalness:.45}));
+ beacon.position.set(f.x, f.h+.52, f.z);layers.facilities.add(beacon);
+});
+document.querySelector('#assetMetric').textContent=(buildingCount+roadIndex+lightIndex+facilities.length).toString();
+// أفق المدينة: كتل متنوعة الحجم خلف الطريق الدائري
+{let sd=424242;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<130;i++){const a=r()*Math.PI*2,rad=58+r()*12,x=Math.cos(a)*rad,z=Math.sin(a)*rad;if(Math.abs(x)>69||Math.abs(z)>69)continue;
+  const w=1.8+r()*1.8,dd=1.8+r()*1.8,hh=3+r()*(r()<.12?12:5);
+  addBox(layers.facilities,x,.05,z,w,hh,dd,palette[Math.floor(r()*palette.length)]);}}
+// Atmospheric skyline lights and a subtle star field around the fictional city.
+const starGeo=new THREE.BufferGeometry(),starPositions=[];
+for(let i=0;i<420;i++){const a=Math.random()*Math.PI*2,r=65+Math.random()*35,y=12+Math.random()*45;starPositions.push(Math.cos(a)*r,y,Math.sin(a)*r);}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xa9c8df,size:.22,transparent:true,opacity:.7}));scene.add(stars);
+const glow=new THREE.PointLight(0x2a8da8,85,95);glow.position.set(-8,22,-26);scene.add(glow);
+const boundary=new THREE.Mesh(new THREE.TorusGeometry(40,.12,8,160),new THREE.MeshBasicMaterial({color:0x1ab9b1,transparent:true,opacity:.8}));boundary.rotation.x=Math.PI/2;boundary.position.y=.08;boundary.visible=false;root.add(boundary);
+// issue markers: a beacon, pulsing halo and vertical pin
+const typeColors={'عطل في الطريق':0xff6474,'إنارة شارع':0xe9b45b,'تراكم نفايات':0xff9c59,'تسرب مياه':0x5dbbff,'حدائق وأشجار':0x6fdc8c};
+let issueSequence=104;const issueObjects=[];
+const initial=[
+{type:'عطل في الطريق',district:'وسط دبي',x:-1.6,z:-9,desc:'مقطع طريق افتراضي يحتاج إلى أعمال صيانة.',dept:'إدارة الطرق',priority:'عالية',team:'فريق صيانة الطرق'},
+{type:'إنارة شارع',district:'نخلة جميرا',x:17.6,z:-5,desc:'نقطة إنارة تجريبية تحتاج إلى فحص.',dept:'الإنارة العامة',priority:'متوسطة',team:'فريق الإنارة'},
+{type:'تراكم نفايات',district:'الخليج التجاري',x:24,z:14.4,desc:'موقع تجريبي يحتاج إلى خدمة النظافة.',dept:'إدارة النظافة',priority:'متوسطة',team:'فريق النظافة'},
+{type:'تسرب مياه',district:'السوفوه',x:-20,z:-14.4,desc:'ملاحظة تجريبية على شبكة المياه.',dept:'إدارة المياه',priority:'عالية',team:'فريق شبكات المياه'}
+];
+function addIssueMarker(data){
+ const color=typeColors[data.type]||0xffffff;const group=new THREE.Group();group.position.set(data.x,.12,data.z);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,1.35,10),material(color,.3,.3));stem.position.y=.68;group.add(stem);
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.36,18,18),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.3,roughness:.2}));orb.position.y=1.45;group.add(orb);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,8,32),new THREE.MeshBasicMaterial({color}));halo.rotation.x=Math.PI/2;halo.position.y=1.45;group.add(halo);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.5,.12,18),material(0x172b39));base.position.y=.08;group.add(base);
+ group.userData={kind:'issue',priority:data.priority||'متوسطة',team:data.team||'فريق الصيانة الميداني',...data};layers.issues.add(group);issueObjects.push(group);renderIssueList();updateMetrics();if(!heatLock)rebuildHeat();return group;
+}
+function persistDemoIssues(){try{localStorage.setItem('cityos_demo_issues_v3',JSON.stringify(issueObjects.filter(o=>!o.userData.reportId).map(o=>o.userData)));}catch(e){}}
+const savedIssues=(()=>{try{return JSON.parse(localStorage.getItem('cityos_demo_issues_v3')||'null')}catch(e){return null}})();
+if(Array.isArray(savedIssues)&&savedIssues.length){savedIssues.forEach(d=>{issueSequence=Math.max(issueSequence,Number(String(d.id||'').split('-').pop())||104);addIssueMarker(d);});}
+else initial.forEach(d=>addIssueMarker({...d,id:'ISS-'+(++issueSequence),status:'قيد المعالجة'}));
+function updateMetrics(){document.querySelector('#issueMetric').textContent=issueObjects.length.toString().padStart(2,'0');}
+
+// ===== CITY OS bridge: بلاغات الموقع <-> المدينة 3D =====
+const CAT_TYPE={'النظافة':'تراكم نفايات','الإنارة':'إنارة شارع','الطرق':'عطل في الطريق','المياه':'تسرب مياه','الحدائق':'حدائق وأشجار'};
+const ST_TO_3D={'جديد':'جديد','قيد التنفيذ':'قيد المعالجة','مغلق':'مكتمل'};
+const ST_TO_SITE={'جديد':'جديد','تم الإسناد':'قيد التنفيذ','قيد المعالجة':'قيد التنفيذ','مكتمل':'مغلق'};
+const BRIDGE_DISTRICTS=['وسط دبي','نخلة جميرا','السوفوه','الخوانيج','الخليج التجاري','جميرا'];
+function reportToWorld(r){
+ if(r.location&&typeof r.location.x==='number'&&typeof r.location.y==='number'){const w=CityMap.toWorld(r.location);return{x:w.x,z:w.z};}
+ const a=Math.imul(Number(r.id)||1,2654435761)>>>0;
+ return{x:((a%1000)/1000-.5)*56,z:(((a>>>10)%1000)/1000-.5)*56};
+}
+function syncSiteReports(){
+ heatLock=true;const _ril=renderIssueList;renderIssueList=()=>{};
+ for(let i=issueObjects.length-1;i>=0;i--){const o=issueObjects[i];if(o.userData.reportId!==undefined){layers.issues.remove(o);issueObjects.splice(i,1);}}
+ let list=[];try{list=loadReports()||[];}catch(e){}
+ list.forEach(r=>{
+  const pos=reportToWorld(r),type=CAT_TYPE[r.category||r.dept]||r.category||'بلاغ';
+  addIssueMarker({id:'RPT-'+r.id,reportId:r.id,type,title:r.title,district:(r.area&&r.area.includes('—'))?r.area:BRIDGE_DISTRICTS[(Number(r.id)||0)%BRIDGE_DISTRICTS.length],x:pos.x,z:pos.z,description:(r.description||r.title)+(r.ai&&r.ai.reasons?'\n\nتحليل النظام ('+r.ai.score+'): '+r.ai.reasons.join('، '):''),dept:'إدارة '+(r.dept||r.category||'—'),status:ST_TO_3D[r.status]||'جديد',priority:r.priority||'متوسطة',team:'فريق '+(r.dept||'الصيانة')+' الميداني'});
+ });
+ renderIssueList=_ril;renderIssueList();heatLock=false;rebuildHeat();updateMetrics();
+}
+function pushStatusToSite(o){
+ const rid=o.userData.reportId;if(rid===undefined)return;
+ const list=loadReports(),r=list.find(x=>x.id===rid);if(!r)return;
+ r.status=ST_TO_SITE[o.userData.status]||r.status;
+ if(r.status==='مغلق'&&!r.closedAt)r.closedAt=new Date().toISOString();
+ saveReports(list);
+ CityNet.pushStatus(rid,r.status);
+}
+syncSiteReports();
+window.addEventListener('storage',e=>{if(e.key==='reports'||e.key===null)syncSiteReports();});
+window.addEventListener('cityos:reports',()=>syncSiteReports());
+(function(){const q=new URLSearchParams(location.search).get('report');if(!q)return;
+ setTimeout(()=>{const o=issueObjects.find(x=>String(x.userData.reportId)===q);if(o)focusObject(o);},500);})();
+
+const commandDistricts=['وسط دبي','نخلة جميرا','السوفوه','الخوانيج','الخليج التجاري','جميرا'];
+function renderCommandCenter(){
+ const issues=issueObjects.map(o=>o.userData),open=issues.filter(d=>d.status!=='مكتمل'),completed=issues.length-open.length;
+ const activeTeams=maintenanceTeams.filter(t=>!t.done),moving=trafficCars.filter(c=>c.currentSpeed>.5).length;
+ const high=issues.filter(d=>d.priority==='عالية').length;
+ const assetCount=buildingCount+roadIndex+lightIndex+facilities.length;
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ put('cmdTotalIssues',issues.length);put('cmdOpenIssues',open.length);put('cmdAssets',assetCount);put('cmdTeams',activeTeams.length);
+ put('cmdTrafficState',!trafficRunning?'متوقف':moving/Math.max(1,trafficCars.length)>.8?'سلس':'متوسط');
+ put('cmdSignalState',signalPhase==='NS'?'شمال / جنوب':'شرق / غرب');put('cmdMovingCars',moving);put('cmdHighPriority',high);put('cmdCompleted',completed);
+ const max=Math.max(1,...commandDistricts.map(n=>issues.filter(d=>d.district===n).length));
+ document.getElementById('districtBars').innerHTML=commandDistricts.map(n=>{const count=issues.filter(d=>d.district===n).length;return `<div class="district-row"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${count/max*100}%"></div></div><b>${count}</b></div>`}).join('');
+ const feed=document.getElementById('commandFeed');const latest=[...issues].reverse().slice(0,6);feed.innerHTML=latest.length?latest.map(d=>`<div class="feed-item"><b>${d.id} · ${d.type||d.title}</b><span>${d.district} · ${d.status}</span></div>`).join(''):'<div class="empty">لا توجد بلاغات مسجلة</div>';
+ const teams=document.getElementById('commandTeams');teams.innerHTML=maintenanceTeams.length?maintenanceTeams.map((t,i)=>`<div class="team-row"><span>${t.mesh.userData.assetCode||'TEAM-'+(i+1)} · ${t.mesh.userData.district||'—'}</span><b class="${t.done?'status-good':'status-warn'}">${t.done?'وصل للموقع':'في الطريق'}</b></div>`).join(''):'<div class="empty">لا توجد فرق صيانة مرسلة حاليًا</div>';
+}
+function openCommandCenter(){renderCommandCenter();const el=document.getElementById('commandOverlay');el.classList.add('open');el.setAttribute('aria-hidden','false');}
+function closeCommandCenter(){const el=document.getElementById('commandOverlay');el.classList.remove('open');el.setAttribute('aria-hidden','true');}
+
+function closeAnalytics(){const el=document.getElementById('analyticsOverlay');el.classList.remove('open');el.setAttribute('aria-hidden','true');}
+function openAnalytics(){renderAnalytics();const el=document.getElementById('analyticsOverlay');el.classList.add('open');el.setAttribute('aria-hidden','false');}
+function analyticsBar(label,count,max,kind='') {const pct=max?Math.max(0,count/max*100):0;return `<div class="analytics-bar-row"><span>${label}</span><div class="analytics-track"><div class="analytics-fill ${kind}" style="width:${pct}%"></div></div><b>${count}</b></div>`;}
+function renderAnalytics(){
+ const selected=document.getElementById('analyticsDistrict').value;
+ const all=issueObjects.map(o=>o.userData);
+ const filtered=selected==='all'?all:all.filter(d=>d.district===selected);
+ const total=filtered.length,done=filtered.filter(d=>d.status==='مكتمل').length,high=filtered.filter(d=>d.priority==='عالية').length;
+ const avg=selected==='all'?(total/commandDistricts.length):(total?total:0);
+ const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+ put('anTotal',total);put('anCompletion',(total?Math.round(done/total*100):0)+'%');put('anHigh',high);put('anAverage',avg.toFixed(1));
+ const types=['عطل في الطريق','إنارة شارع','تراكم نفايات','تسرب مياه'];
+ const typeCounts=types.map(t=>[t,filtered.filter(d=>(d.type||d.title)===t).length]);
+ const typeMax=Math.max(1,...typeCounts.map(x=>x[1]));document.getElementById('typeAnalytics').innerHTML=typeCounts.map(([n,c],i)=>analyticsBar(n,c,typeMax,i===0?'danger':'')).join('');
+ const statuses=['جديد','قيد المعالجة','تم الإسناد','مكتمل'];const statusCounts=statuses.map(t=>[t,filtered.filter(d=>d.status===t).length]);const statusMax=Math.max(1,...statusCounts.map(x=>x[1]));document.getElementById('statusAnalytics').innerHTML=statusCounts.map(([n,c],i)=>analyticsBar(n,c,statusMax,i===3?'':'warn')).join('');
+ const priorities=['عالية','متوسطة','منخفضة'];const priorityCounts=priorities.map(t=>[t,filtered.filter(d=>(d.priority||'متوسطة')===t).length]);const pMax=Math.max(1,...priorityCounts.map(x=>x[1]));document.getElementById('priorityAnalytics').innerHTML=priorityCounts.map(([n,c],i)=>analyticsBar(n,c,pMax,i===0?'danger':i===1?'warn':'')).join('');
+ const districtCounts=commandDistricts.map(n=>[n,(selected==='all'?all:filtered).filter(d=>d.district===n).length]);const dMax=Math.max(1,...districtCounts.map(x=>x[1]));
+ document.getElementById('districtHeat').innerHTML=districtCounts.map(([n,c])=>{const intensity=.07+(c/dMax)*.35;return `<div class="heat-cell" style="--heat:${intensity}"><b>${n}</b><span>${c} بلاغ</span></div>`}).join('');
+ put('analyticsUpdated','آخر تحديث: '+new Date().toLocaleString('ar')); 
+}
+function exportAnalyticsCSV(){
+ const selected=document.getElementById('analyticsDistrict').value;
+ const rows=issueObjects.map(o=>o.userData).filter(d=>selected==='all'||d.district===selected);
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\ufeff'+[['رقم البلاغ','النوع','الحي','الحالة','الأولوية','القسم المسؤول','الوصف'],...rows.map(d=>[d.id,d.type||d.title,d.district,d.status,d.priority,d.dept,d.description])].map(r=>r.map(quote).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CITY-OS-analytics.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('تم تصدير تقرير التحليلات بصيغة CSV');
+}
+function renderIssueList(){const list=document.querySelector('#issueList');list.innerHTML='';if(!issueObjects.length){list.innerHTML='<div class="empty">لا توجد بلاغات بعد</div>';return;}
+ issueObjects.forEach(o=>{const d=o.userData,row=document.createElement('div');row.className='issue-row';row.innerHTML=`<b>${d.id} — ${d.title||d.type}</b><small>${d.district} · ${d.status}</small>`;row.onclick=()=>{focusObject(o);showDetail(d)};list.appendChild(row);});}
+function showDetail(d){
+ const isIssue=d.kind==='issue';
+ document.querySelector('#detailTitle').textContent=d.title||d.type||'تفاصيل العنصر';
+ document.querySelector('#detailDesc').textContent=(d.description||'عنصر افتراضي ضمن مدينة CITY OS DUBAI.')+(d.kind==='building'?'\n\nعدد الطوابق التقريبي: '+(d.floors||'—')+' • المساحة التقديرية: '+(d.area||'—'):'');
+ document.querySelector('#detailId').textContent=d.id||d.assetCode||'—';
+ document.querySelector('#detailDistrict').textContent=d.district||'—';
+ document.querySelector('#detailDept').textContent=d.dept||'—';
+ document.querySelector('#detailStatus').textContent=d.status||'غير محدد';
+ document.querySelector('#detailPriority').textContent=d.priority||d.assetType||d.kind||'—';
+ document.querySelector('#detailTeam').textContent=d.team||'—';
+ document.querySelector('#labelId').textContent=isIssue?'رقم البلاغ':'رقم الأصل';
+ document.querySelector('#labelDept').textContent=isIssue?'القسم المسؤول':'الإدارة المسؤولة';
+ document.querySelector('#labelPriority').textContent=isIssue?'الأولوية':'التصنيف / المواصفات';
+ document.querySelector('#labelTeam').textContent=isIssue?'الفريق المكلّف':'الفحص / الصيانة';
+ document.querySelector('#statusEditor').style.display=isIssue?'block':'none';
+ if(isIssue)document.querySelector('#statusSelect').value=d.status||'جديد';
+ document.querySelector('#detail').classList.add('open');
+}
+function focusObject(o){controls.target.copy(o.position);camera.position.set(o.position.x+13,o.position.y+12,o.position.z+15);controls.update();showDetail(o.userData);}
+issueObjects.forEach(o=>{if(o.userData.kind==='issue'&&!o.userData.title)o.userData.title=o.userData.type;});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(pointer,camera);
+const selectable=[...layers.issues.children,...layers.facilities.children,...layers.buildings.children,...layers.street.children,...layers.roads.children].filter(o=>o.userData?.kind);
+const hit=raycaster.intersectObjects(selectable,true)[0];if(hit){let o=hit.object;while(o&&!o.userData.kind)o=o.parent;if(o){showDetail(o.userData);if(o.userData.kind==='issue')focusObject(o);else{controls.target.copy(o.position);camera.position.set(o.position.x+10,Math.max(9,o.position.y+8),o.position.z+12);controls.update();}}}});
+document.querySelectorAll('.toggle').forEach(t=>t.onclick=()=>{t.classList.toggle('active');layers[t.dataset.layer].visible=t.classList.contains('active');});
+document.querySelector('#showList').onclick=()=>document.querySelector('#drawer').classList.toggle('open');
+document.querySelector('#closeList').onclick=()=>document.querySelector('#drawer').classList.remove('open');
+document.querySelector('#closeDetail').onclick=()=>document.querySelector('#detail').classList.remove('open');
+document.querySelector('#statusSelect').addEventListener('change',e=>{
+ const target=issueObjects.find(o=>o.userData.id===document.querySelector('#detailId').textContent);
+ if(target){target.userData.status=e.target.value;document.querySelector('#detailStatus').textContent=e.target.value;renderIssueList();persistDemoIssues();pushStatusToSite(target);rebuildHeat();renderCommandCenter();}
+});
+document.querySelector('#homeView').onclick=()=>{camera.position.set(84,73,89);controls.target.set(0,3.5,0);controls.update();};
+document.querySelector('#topView').onclick=()=>{camera.position.set(0,68,.1);controls.target.set(0,0,0);controls.update();};
+let rotating=false;document.querySelector('#spinBtn').onclick=e=>{rotating=!rotating;e.target.textContent=rotating?'إيقاف الحركة':'تشغيل الحركة';};
+const modal=document.querySelector('#modalWrap');document.querySelector('#addIssue').onclick=()=>modal.classList.add('open');document.querySelector('#cancelModal').onclick=()=>modal.classList.remove('open');
+const TYPE_TO_CAT={'عطل في الطريق':'الطرق','إنارة شارع':'الإنارة','تراكم نفايات':'النظافة','تسرب مياه':'المياه','حدائق وأشجار':'الحدائق'};
+document.querySelector('#issueForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.target,btn=form.querySelector('button[type=submit]');if(btn.disabled)return;
+ const type=document.querySelector('#issueType').value,x=Number(document.querySelector('#issueX').value),z=Number(document.querySelector('#issueZ').value);
+ const description=document.querySelector('#issueDesc').value.trim()||('بلاغ: '+type);
+ const category=TYPE_TO_CAT[type]||'الطرق',location=CityMap.toPct(x,z);
+ const draft={title:description.slice(0,40),description,category,dept:category,area:CityMap.describe(location).label,status:'جديد',priority:'متوسطة',location,createdAt:new Date().toISOString()};
+ const ai=CityAI.triage(draft,loadReports());ai.source='rules';draft.ai=ai;draft.priority=ai.priority;
+ btn.disabled=true;
+ const saved=await CityNet.create(draft);   // بلاغ حقيقي يصل الخادم فيظهر في الإدارة والتتبع وعلى كل الأجهزة
+ btn.disabled=false;
+ if(!saved){showToast(CityNet.lastError||'تعذر إرسال البلاغ الآن.');return;}
+ syncSiteReports();layers.issues.visible=true;document.querySelector('[data-layer="issues"]').classList.add('active');
+ modal.classList.remove('open');document.querySelector('#issueDesc').value='';
+ const o=issueObjects.find(q=>q.userData.reportId===saved.id);if(o)focusObject(o);
+ document.querySelector('#drawer').classList.add('open');showToast('تم تسجيل البلاغ #'+saved.id);
+});
+// V5 traffic operations: timed signals, safe following distance and dispatchable maintenance crews.
+let trafficRunning=true,signalElapsed=0,signalPhase='NS',signalMode='AUTO';
+const maintenanceTeams=[];
+function showToast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),3200);}
+function updateSignalVisuals(){trafficSignals.forEach(s=>{lightSignal(s.ns,signalPhase==='NS'?'green':'red');lightSignal(s.ew,signalPhase==='EW'?'green':'red');});const label=signalPhase==='NS'?'شمال / جنوب':'شرق / غرب';document.querySelector('#signalPhase').textContent=label;}
+function isSignalGreen(axis){return (axis==='z'&&signalPhase==='NS')||(axis==='x'&&signalPhase==='EW');}
+function nextIntersectionDistance(car){const pos=car.axis==='z'?car.mesh.position.z:car.mesh.position.x;const candidates=[-32,-16,0,16,32];let best=Infinity;for(const n of candidates){const d=(n-pos)*car.direction;if(d>-.15&&d<best)best=d;}return best;}
+function updateTraffic(dt){
+ if(trafficRunning){
+  signalElapsed+=dt;if(signalElapsed>=9){signalElapsed=0;signalPhase=signalPhase==='NS'?'EW':'NS';updateSignalVisuals();}
+  trafficCars.forEach(car=>{
+  const pos=car.mesh.position;let desired=car.speed;const dist=nextIntersectionDistance(car);desired=Math.min(desired,hazardLimit(car,pos));
+  if(!isSignalGreen(car.axis)&&dist>5.3&&dist<14)desired=Math.min(desired,Math.max(0,(dist-5.9)*1.2));
+  // Keep a modest following gap from the next vehicle in the same lane.
+  for(const other of trafficCars){if(other===car||other.axis!==car.axis||other.lane!==car.lane)continue;const a=car.axis==='z'?pos.z:pos.x,b=car.axis==='z'?other.mesh.position.z:other.mesh.position.x;const gap=(b-a)*car.direction;if(gap>0&&gap<4.2)desired=Math.min(desired,Math.max(0,(gap-2.5)*1.5));}
+  car.currentSpeed=THREE.MathUtils.damp(car.currentSpeed,desired,3.2,dt);
+  if(car.axis==='z'){pos.z+=car.direction*car.currentSpeed*dt;if(pos.z>35)pos.z=-35;if(pos.z< -35)pos.z=35;}
+  else{pos.x+=car.direction*car.currentSpeed*dt;if(pos.x>35)pos.x=-35;if(pos.x< -35)pos.x=35;}
+  });
+ }
+ maintenanceTeams.forEach(team=>{if(team.done)return;const target=team.points[team.index];const dx=target.x-team.mesh.position.x,dz=target.z-team.mesh.position.z,dist=Math.hypot(dx,dz);if(dist<.22){team.index++;if(team.index>=team.points.length){team.done=true;team.mesh.userData.status='وصل الفريق إلى موقع المهمة';showToast('وصل فريق الصيانة إلى موقع البلاغ التجريبي.');document.querySelector('#trafficMessage').textContent='اكتمل وصول فريق الصيانة إلى الموقع المحدد.';return;}}else{const step=Math.min(dist,team.speed*dt);team.mesh.position.x+=dx/dist*step;team.mesh.position.z+=dz/dist*step;team.mesh.rotation.y=Math.atan2(dx,dz);team.beacon.material.emissiveIntensity=.6+Math.sin(performance.now()*.012)*.5;}});
+ document.querySelector('#trafficCarCount').textContent=trafficCars.length;
+ const moving=trafficCars.filter(c=>c.currentSpeed>.5).length;const flow=moving/Math.max(1,trafficCars.length);document.querySelector('#trafficFlow').textContent=flow>.82?'سلس':flow>.48?'متوسط':'كثيف';
+ document.querySelector('#teamCount').textContent=maintenanceTeams.filter(t=>!t.done).length;
+}
+function makeMaintenanceVan(startX,startZ){
+ const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,2.8),material(0xe3e9e8,.38,.25));body.position.y=.62;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.45,.62,1.25),carGlass);cabin.position.set(0,1.22,-.25);g.add(cabin);const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.73,.12,2.82),material(0x168f83,.35,.3));stripe.position.y=.72;g.add(stripe);for(const sx of [-1,1])for(const sz of [-.85,.85]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,12),tireMat);w.rotation.z=Math.PI/2;w.position.set(sx*.86,.32,sz);g.add(w);}const beacon=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0xffbd45,emissive:0xff9f22,emissiveIntensity:1.2}));beacon.position.set(0,1.62,.15);g.add(beacon);g.position.set(startX,.08,startZ);layers.street.add(g);return {mesh:g,beacon,points:[],index:0,speed:5.1,done:false};
+}
+function dispatchMaintenance(){
+ const issue=issueObjects.find(o=>o.userData.status!=='مكتمل');if(!issue){showToast('لا توجد بلاغات مفتوحة لإسناد فريق إليها.');return;}
+ const sx=-36,sz=1.6,tx=Math.max(-32,Math.min(32,Math.round(issue.position.x/16)*16)),tz=Math.max(-32,Math.min(32,Math.round(issue.position.z/16)*16));
+ const van=makeMaintenanceVan(sx,sz);van.points=[{x:tx+1.6,z:sz},{x:tx+1.6,z:tz+1.6},{x:issue.position.x,z:issue.position.z}];van.mesh.userData={kind:'team',title:'مركبة فريق صيانة',assetCode:'TEAM-'+String(maintenanceTeams.length+1).padStart(2,'0'),district:issue.userData.district,description:'مركبة صيانة افتراضية تتحرك إلى موقع البلاغ ضمن محاكاة العمليات.',dept:issue.userData.dept,status:'في الطريق إلى البلاغ '+issue.userData.id,priority:issue.userData.priority,team:'فريق الصيانة الميداني'};maintenanceTeams.push(van);issue.userData.status='تم الإسناد';renderIssueList();persistDemoIssues();renderCommandCenter();document.querySelector('#trafficMessage').textContent='تم إسناد '+van.mesh.userData.assetCode+' إلى '+issue.userData.id+' في '+issue.userData.district+'.';showToast('تم إرسال فريق الصيانة إلى '+issue.userData.district);}
+updateSignalVisuals();renderCommandCenter();
+document.querySelector('#showTraffic').onclick=()=>document.querySelector('#trafficPanel').classList.toggle('open');
+document.querySelector('#showCommand').onclick=openCommandCenter;
+document.querySelector('#showAnalytics').onclick=openAnalytics;
+document.querySelector('#closeAnalytics').onclick=closeAnalytics;
+document.querySelector('#refreshAnalytics').onclick=()=>{renderAnalytics();showToast('تم تحديث تحليلات المدينة');};
+document.querySelector('#analyticsDistrict').onchange=renderAnalytics;
+document.querySelector('#exportAnalytics').onclick=exportAnalyticsCSV;
+document.querySelector('#analyticsOverlay').addEventListener('click',e=>{if(e.target.id==='analyticsOverlay')closeAnalytics();});
+document.querySelector('#closeCommand').onclick=closeCommandCenter;
+document.querySelector('#commandRefresh').onclick=()=>{renderCommandCenter();showToast('تم تحديث مؤشرات مركز القيادة');};
+document.querySelector('#commandIssues').onclick=()=>{closeCommandCenter();document.querySelector('#drawer').classList.add('open');};
+document.querySelector('#commandTraffic').onclick=()=>{closeCommandCenter();document.querySelector('#trafficPanel').classList.add('open');};
+document.querySelector('#commandOverlay').addEventListener('click',e=>{if(e.target.id==='commandOverlay')closeCommandCenter();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCommandCenter();closeAnalytics();closeAssetRegistry();}});
+
+
+// V8 asset registry: index the existing interactive scene objects without duplicating them.
+function collectCityAssets(){
+ const found=[];const seen=new Set();
+ Object.values(layers).forEach(group=>group.traverse(obj=>{
+  const d=obj.userData||{};if(!d.assetCode||!d.kind||d.kind==='issue'||d.kind==='team'||seen.has(d.assetCode))return;
+  seen.add(d.assetCode);found.push({object:obj,data:d});
+ }));
+ return found;
+}
+function assetKindLabel(kind){return ({building:'مبنى',facility:'مرفق عام',road:'طريق',asset:'إنارة شارع'})[kind]||kind;}
+function renderAssetRegistry(){
+ const all=collectCityAssets();
+ const q=(document.getElementById('assetSearch').value||'').trim().toLowerCase();
+ const type=document.getElementById('assetType').value;
+ const filtered=all.filter(a=>{const d=a.data;const hay=[d.assetCode,d.title,d.district,d.dept,d.status].join(' ').toLowerCase();return (type==='all'||d.kind===type)&&(!q||hay.includes(q));});
+ const count=(kind)=>all.filter(a=>a.data.kind===kind).length;
+ document.getElementById('assetTotal').textContent=all.length;
+ document.getElementById('assetBuildings').textContent=count('building')+count('facility');
+ document.getElementById('assetRoads').textContent=count('road');
+ document.getElementById('assetLights').textContent=count('asset');
+ const tbody=document.getElementById('assetRows');tbody.replaceChildren();
+ if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.className='empty';td.textContent='لا توجد أصول تطابق البحث';tr.appendChild(td);tbody.appendChild(tr);return;}
+ filtered.forEach(({object,data})=>{const tr=document.createElement('tr');tr.className='asset-row';const values=[data.assetCode,data.title||'أصل افتراضي',assetKindLabel(data.kind),data.district||'—',data.status||'غير محدد',data.dept||'—','عرض على المدينة'];values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='asset-code';tr.appendChild(td);});tr.addEventListener('click',()=>{document.getElementById('assetOverlay').classList.remove('open');focusObject(object);});tbody.appendChild(tr);});
+}
+function openAssetRegistry(){renderAssetRegistry();const el=document.getElementById('assetOverlay');el.classList.add('open');el.setAttribute('aria-hidden','false');}
+function closeAssetRegistry(){const el=document.getElementById('assetOverlay');el.classList.remove('open');el.setAttribute('aria-hidden','true');}
+function exportAssetRegistry(){
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=collectCityAssets().map(({data:d})=>[d.assetCode,d.title,assetKindLabel(d.kind),d.district,d.status,d.dept,d.description,d.team]);
+ const csv='\ufeff'+[['رقم الأصل','اسم الأصل','النوع','الحي','الحالة','الإدارة','الوصف','الفحص أو الصيانة'],...rows].map(r=>r.map(quote).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CITY-OS-asset-register.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('تم تصدير سجل الأصول بصيغة CSV');
+}
+document.getElementById('showAssets').addEventListener('click',openAssetRegistry);
+document.getElementById('closeAssets').addEventListener('click',closeAssetRegistry);
+document.getElementById('assetSearch').addEventListener('input',renderAssetRegistry);
+document.getElementById('assetType').addEventListener('change',renderAssetRegistry);
+document.getElementById('exportAssets').addEventListener('click',exportAssetRegistry);
+document.getElementById('assetOverlay').addEventListener('click',e=>{if(e.target.id==='assetOverlay')closeAssetRegistry();});
+
+document.querySelector('#closeTraffic').onclick=()=>document.querySelector('#trafficPanel').classList.remove('open');
+document.querySelector('#trafficToggle').onclick=e=>{trafficRunning=!trafficRunning;e.target.textContent=trafficRunning?'إيقاف حركة المرور':'تشغيل حركة المرور';showToast(trafficRunning?'تم تشغيل محاكاة المرور':'تم إيقاف محاكاة المرور');};
+document.querySelector('#dispatchTeam').onclick=dispatchMaintenance;
+
+const hemi=scene.children.find(o=>o.isHemisphereLight);
+function skyTex(a,b){const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+let night=false;
+function setDayNight(n){night=n;
+ scene.background=n?skyTex('#050b18','#16263f'):skyTex('#4b92d6','#e6e2d4');
+ scene.fog.color.set(n?0x0b1626:0xd9d6cc);scene.fog.density=n?.006:.0028;
+ hemi.intensity=n?.5:1.7;key.intensity=n?.35:3.0;key.color.set(n?0x8fb0ff:0xfff0d8);
+ fill.intensity=n?32:0;glow.intensity=n?85:0;stars.visible=n;
+ renderer.toneMappingExposure=n?1.3:1.05;
+ facadeMats.forEach(m=>{m.emissiveIntensity=n?1.6:.05;m.color.set(n?0x9fb4c4:0xffffff);m.envMapIntensity=n?.25:(m.userData.sandy?.35:1.5);});crownMat.color.set(n?0x7fe9ff:0xbfeaf5);
+ litGlass.emissiveIntensity=n?1.7:.05;litGlass.color.set(n?0xffdca0:0x9fc3d6);
+ darkGlass.emissiveIntensity=n?.25:0;darkGlass.color.set(n?0x29495a:0x5b8196);
+ lampMat.color.set(n?0xffd78c:0x9a9686);
+ document.querySelector('#dayNight').textContent=n?'☀️ نهار':'🌙 ليل';}
+document.querySelector('#dayNight').onclick=()=>setDayNight(!night);setDayNight(false);
+function makeBus(x,z,rot,i){const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,1.35,6),material(i%2?0xd96a3a:0x2f7fc0,.4,.3));body.position.y=1;body.castShadow=true;g.add(body);
+ const win=new THREE.Mesh(new THREE.BoxGeometry(1.94,.5,5.3),carGlass);win.position.y=1.35;g.add(win);
+ for(const sx of [-1,1])for(const sz of [-2,2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.2,12),tireMat);w.rotation.z=Math.PI/2;w.position.set(sx*.95,.33,sz);g.add(w);}
+ g.position.set(x,.08,z);g.rotation.y=rot;layers.street.add(g);
+ const zax=Math.abs(rot)<.1||Math.abs(rot-Math.PI)<.1;
+ trafficCars.push({mesh:g,axis:zax?'z':'x',lane:zax?x:z,direction:(rot===0||rot===Math.PI/2)?1:-1,speed:2.4,currentSpeed:0});}
+makeBus(-17.6,-20,0,0);makeBus(1.6,25,Math.PI,1);makeBus(10,17.6,Math.PI/2,2);makeBus(-12,-17.6,-Math.PI/2,3);makeBus(14.4,-30,0,4);
+const peds=[],skin=[0xd9a98a,0xb07a58,0x8a5a3c],cloth=[0xc94f4f,0x3f7fbf,0xe0c34a,0x4aa56b,0xeeeeee,0x6b4fa8];
+for(const p of [-32,-16,0,16,32])for(const sd of [-1,1])for(const ax of ['z','x'])for(let k=0;k<2;k++){
+ const g=new THREE.Group(),i=peds.length;
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.75,8),material(cloth[i%6],.8,0));b.position.y=.75;b.castShadow=true;
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),material(skin[i%3],.7,0));hd.position.y=1.28;
+ const lg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.4,6),material(0x2a3440,.8,0));lg.position.y=.2;
+ g.add(b,hd,lg);const pos=-30+k*30+Math.random()*10;
+ if(ax==='z')g.position.x=p+sd*3.4;else g.position.z=p+sd*3.4;
+ layers.street.add(g);peds.push({g,ax,dir:sd,pos,speed:1+Math.random()*.4});}
+function updatePeds(dt){peds.forEach(q=>{let wait=false,best=1e9;
+ for(const n of [-32,-16,0,16,32]){const d=(n-q.pos)*q.dir;if(d>-.1&&d<best)best=d;}
+ if(isSignalGreen(q.ax==='z'?'x':'z')&&best>2.9&&best<4.4)wait=true;
+ if(!wait)q.pos+=q.dir*q.speed*dt;
+ if(q.pos>35)q.pos=-35;if(q.pos<-35)q.pos=35;
+ if(q.ax==='z'){q.g.position.z=q.pos;q.g.rotation.y=q.dir>0?0:Math.PI;}else{q.g.position.x=q.pos;q.g.rotation.y=q.dir>0?Math.PI/2:-Math.PI/2;}
+ q.g.position.y=.09+Math.abs(Math.sin(q.pos*3))*.04;});}
+const clouds=[],cloudMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false,fog:false});
+for(let i=0;i<9;i++){const c=new THREE.Group();for(let j=0;j<5;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*3,10,8),cloudMat);s.position.set(j*4-8,Math.random()*1.5,Math.random()*3);s.scale.y=.45;c.add(s);}c.position.set(Math.random()*160-80,48+Math.random()*10,Math.random()*160-80);scene.add(c);clouds.push(c);}
+let raining=false;const RN=1400,rp=new Float32Array(RN*6);
+for(let i=0;i<RN;i++){const x=Math.random()*100-50,y=Math.random()*45,z=Math.random()*100-50;rp.set([x,y,z,x,y-1.1,z],i*6);}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xaec6d8,transparent:true,opacity:.5}));rain.visible=false;scene.add(rain);
+const rb=document.getElementById('rainBtn');
+if(rb)rb.onclick=()=>{raining=!raining;rain.visible=raining;asphalt.roughness=raining?.3:.94;rb.textContent=raining?'☀️ إيقاف المطر':'🌧️ مطر';};
+let _t=performance.now();
+(function life(){requestAnimationFrame(life);const n=performance.now(),dt=Math.min((n-_t)/1000,.05);_t=n;
+ updatePeds(dt);
+ clouds.forEach(c=>{c.position.x+=dt*1.2;if(c.position.x>90)c.position.x=-90;});
+ cloudMat.opacity=night?.06:raining?.92:.75;cloudMat.color.set(raining?0x8a939b:0xffffff);
+ scene.fog.density=(night?.006:.0032)*(raining?2:1);
+ if(raining){const a=rainGeo.attributes.position,arr=a.array;for(let i=0;i<RN;i++){const o=i*6;let y=arr[o+1]-dt*38;if(y<0)y+=45;arr[o+1]=y;arr[o+4]=y-1.1;}a.needsUpdate=true;}
+})();
+// ===== واقعية: انعكاسات + توهج ليلي + أرضية مفصّلة =====
+[glass,darkGlass,litGlass,carGlass,...facadeMats].forEach(m=>{if(m){m.envMap=envTex;m.envMapIntensity=m===carGlass?.9:1.25;m.needsUpdate=true;}});
+(function(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);
+ for(let i=0;i<im.data.length;i+=4){const v=200+Math.random()*55;im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v;im.data[i+3]=255;}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+ groundMat.map=t;groundMat.needsUpdate=true;})();
+const _dn=setDayNight;setDayNight=function(n){_dn(n);bloom.strength=n?.65:.14;bloom.threshold=n?.55:.95;bloom.radius=n?.7:.5;};setDayNight(night);
+const fxBtn=document.querySelector('#fxBtn'),syncFx=()=>{fxBtn.textContent=FX.on?'✨ جودة عالية':'⚡ أداء سريع';};
+fxBtn.onclick=()=>{FX.on=!FX.on;syncFx();};syncFx();
+addEventListener('resize',()=>composer.setSize(innerWidth,innerHeight));
+// ===== وضع المعرض: جولة تلقائية + QR للزوار + إشعار فوري بكل بلاغ جديد =====
+const expo={on:false,timer:0,qTimer:0,step:0,cycle:0,until:0,queue:[],known:new Set()};
+const TOUR=[
+ {t:'نظرة عامة على المدينة الذكية',p:[52,43,59],c:[0,2,0]},
+ {t:'قلب المدينة — طرق وإشارات ومركبات تعمل بالزمن الحقيقي',p:[18,16,24],c:[0,1,0]},
+ {t:'الخليج التجاري والأبراج',p:[-26,20,30],c:[-12,4,6]},
+ {t:'منظر علوي لشبكة الطرق',p:[0,68,.1],c:[0,0,0]},
+ {t:'الأحياء السكنية والخوانيج',p:[30,14,-24],c:[10,1,-10]}
+];
+function flyTo(p,c,ms){ms=ms||2800;const p0=camera.position.clone(),c0=controls.target.clone(),p1=new THREE.Vector3(p[0],p[1],p[2]),c1=new THREE.Vector3(c[0],c[1],c[2]),t0=performance.now();
+ flyTo.id=(flyTo.id||0)+1;const id=flyTo.id;
+ (function f(){if(id!==flyTo.id)return;const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  camera.position.lerpVectors(p0,p1,e);controls.target.lerpVectors(c0,c1,e);controls.update();if(k<1)requestAnimationFrame(f);})();}
+function setCaption(t){const el=document.querySelector('#caption');el.textContent=t||'';el.classList.toggle('on',!!t&&expo.on);}
+function updateExpoStats(){document.querySelector('#expoCount').textContent=issueObjects.filter(o=>o.userData.status!=='مكتمل').length;}
+const qrState={bases:[],i:0};
+function drawQR(){
+ const qrBox=document.querySelector('#expoQR'),urlEl=document.querySelector('#expoUrl'),nameEl=document.querySelector('#expoNetName'),btn=document.querySelector('#expoNet');
+ if(!qrState.bases.length){qrBox.textContent='لا توجد شبكة محلية — اتصل بـ Wi-Fi أو شغّل Hotspot';urlEl.textContent='';nameEl.textContent='';btn.style.display='none';return;}
+ const b=qrState.bases[qrState.i%qrState.bases.length],url=b.url+'/report.html',q=qrcode(0,'M');q.addData(url);q.make();
+ qrBox.innerHTML=q.createSvgTag(5,2);urlEl.textContent=url.replace('http://','');nameEl.textContent=b.name?('الشبكة: '+b.name):'';
+ btn.style.display=qrState.bases.length>1?'block':'none';
+}
+async function renderExpoQR(){
+ const qrBox=document.querySelector('#expoQR');
+ if(location.protocol==='file:'){qrBox.textContent='شغّل server.js (أو start.bat) ثم افتح الموقع عبر http';return;}
+ const info=await CityNet.info(),local=/^(localhost|127\.|\[::1\])/.test(location.hostname),port=(info&&info.port)||location.port||80,bases=[];
+ if(info&&info.publicUrl)bases.push({url:info.publicUrl,name:'رابط يدوي'});
+ if(!local)bases.push({url:location.origin,name:location.hostname});
+ if(info&&info.adapters)info.adapters.forEach(a=>bases.push({url:'http://'+a.ip+':'+port,name:a.name}));
+ else if(info&&info.ips)info.ips.forEach(ip=>bases.push({url:'http://'+ip+':'+port,name:''}));
+ const seen=new Set();qrState.bases=bases.filter(b=>!seen.has(b.url)&&seen.add(b.url));qrState.i=0;drawQR();
+}
+document.querySelector('#expoNet').onclick=()=>{qrState.i++;drawQR();};
+function tourTick(){
+ if(!expo.on||scn.on||Date.now()<expo.until)return;
+ const s=TOUR[expo.step%TOUR.length];flyTo(s.p,s.c,3200);setCaption(s.t);document.querySelector('#detail').classList.remove('open');
+ expo.step++;
+ if(expo.step%TOUR.length===0){expo.cycle++;document.querySelector('#dayNight').click();}
+}
+// طابور البلاغات الجديدة: كل بلاغ يُعلَن بدوره (كان يُعلَن آخرهم فقط) ثم تعود الجولة
+function announceNext(){
+ clearTimeout(expo.qTimer);
+ if(!expo.on||scn.on){expo.queue.length=0;return;}
+ if(Date.now()<expo.until){expo.qTimer=setTimeout(announceNext,expo.until-Date.now()+50);return;}
+ const o=expo.queue.shift();if(!o)return;
+ expo.until=Date.now()+7000;
+ showToast('🔔 بلاغ جديد من زائر: '+(o.userData.title||o.userData.type));
+ setCaption('بلاغ جديد وصل الآن — صُنّف تلقائيًا وظهر على الخريطة');
+ flyTo([o.position.x+9,o.position.y+8,o.position.z+11],[o.position.x,1,o.position.z],2200);
+ showDetail(o.userData);
+ if(expo.queue.length)expo.qTimer=setTimeout(announceNext,7100);
+}
+function checkNewReports(){
+ const fresh=issueObjects.filter(o=>o.userData.reportId!==undefined&&!expo.known.has(o.userData.reportId));
+ fresh.forEach(o=>expo.known.add(o.userData.reportId));
+ if(!expo.on||scn.on)return;
+ updateExpoStats();
+ if(!fresh.length)return;
+ expo.queue.push(...fresh);announceNext();
+}
+window.addEventListener('cityos:reports',checkNewReports);
+document.querySelector('#expoBtn').onclick=async()=>{
+ expo.on=!expo.on;
+ document.querySelector('#expo').classList.toggle('on',expo.on);
+ document.querySelector('#expoBtn').textContent=expo.on?'⏹ إنهاء وضع المعرض':'🎪 وضع المعرض';
+ clearInterval(expo.timer);clearTimeout(expo.qTimer);expo.queue.length=0;expo.until=0;
+ if(expo.on){
+  // ننتظر أول اتصال بالخادم قبل اعتبار البلاغات الحالية «قديمة»، وإلا أُعلنت كلها كأنها جديدة
+  try{await Promise.race([CityNet.ready,new Promise(r=>setTimeout(r,5000))]);}catch(e){}
+  if(!expo.on)return;
+  issueObjects.forEach(o=>{if(o.userData.reportId!==undefined)expo.known.add(o.userData.reportId);});
+  renderExpoQR();updateExpoStats();expo.step=0;tourTick();expo.timer=setInterval(tourTick,9000);
+ }else{setCaption('');flyTo([52,43,59],[0,2,0],1800);}
+};
+if(new URLSearchParams(location.search).get('expo')==='1')setTimeout(()=>document.querySelector('#expoBtn').click(),1500);
+// ===== نافذة «حول»: وصف المشروع، المميزات، كيف يعمل، وكيف تعمل المدينة 3D =====
+(function(){
+ const ov=document.querySelector('#aboutOv'),body=document.querySelector('#abBody'),tabs=document.querySelector('#abTabs');
+ const TABS=[['desc','عن المشروع'],['feat','المميزات'],['how','كيف يعمل'],['twin','كيف تعمل المدينة 3D'],['ctl','التحكم']];
+ const card=(t,d,i)=>'<div class="ab-card"><b>'+(i?i+' ':'')+t+'</b>'+d+'</div>';
+ const VIEW={
+  desc:()=>ABOUT.intro.map(p=>'<p class="ab-p">'+p+'</p>').join('')+'<div class="ab-note">'+ABOUT.note+'</div>',
+  feat:()=>'<div class="ab-grid">'+ABOUT.features.map(f=>card(f.t,f.d,f.i)).join('')+'</div>',
+  how:()=>'<div class="ab-grid">'+ABOUT.steps.map((s,i)=>card((i+1)+'. '+s.t,s.d,s.i)).join('')+'</div>',
+  twin:()=>'<p class="ab-p">'+ABOUT.twin.intro+'</p><div class="ab-grid">'+ABOUT.twin.pipeline.map((p,i)=>card((i+1)+'. '+p.t,p.d)).join('')+'</div>',
+  ctl:()=>'<div style="border:1px solid #ffffff14;border-radius:12px;overflow:hidden">'+ABOUT.twin.controls.map(c=>'<div class="ab-row"><span>'+c.k+'</span><span>'+c.v+'</span></div>').join('')+'</div>'
+ };
+ function show(k){tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));body.innerHTML=VIEW[k]();}
+ tabs.innerHTML=TABS.map(t=>'<button data-k="'+t[0]+'">'+t[1]+'</button>').join('');
+ tabs.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k);};
+ document.querySelector('#abName').textContent=ABOUT.name;document.querySelector('#abTag').textContent=ABOUT.tagline;
+ const open=()=>{ov.classList.add('open');show('desc');},close=()=>ov.classList.remove('open');
+ document.querySelector('#aboutBtn').onclick=open;document.querySelector('#abClose').onclick=close;
+ ov.addEventListener('click',e=>{if(e.target===ov)close();});
+ addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+// ===== سيناريوهات الطوارئ: فيضان / حادث — بلاغات متتالية + فرق استجابة + أثر على المرور =====
+const hazards=[];
+function hazardLimit(car,pos){
+ let lim=Infinity;
+ for(const h of hazards){
+  const dx=h.x-pos.x,dz=h.z-pos.z,d=Math.hypot(dx,dz);if(d>=h.r)continue;
+  const ahead=car.axis==='z'?dz*car.direction:dx*car.direction;if(ahead<-1.5)continue;
+  const k=THREE.MathUtils.clamp((d-h.core)/Math.max(.1,h.r-h.core),0,1);
+  lim=Math.min(lim,car.speed*k*k);
+ }
+ return lim;
+}
+const scn={on:false,t:0,key:null,fired:0,units:[],reps:[],vis:[],logs:[],peak:0,traf:0,def:null,rainWas:false,hz:null,intensity:0,ended:false,endT:0};
+const SCN_ROADS=[-32,-16,0,16,32],nearRoad=v=>SCN_ROADS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
+const DEPOTS={w:{x:-36,z:1.6,axis:'x',off:1.6},e:{x:36,z:-1.6,axis:'x',off:-1.6},n:{x:-1.6,z:-36,axis:'z',off:-1.6},s:{x:1.6,z:36,axis:'z',off:1.6}};
+const UNIT_KINDS={
+ ambulance:{body:0xf4f7f8,stripe:0xd62828,len:3.1,name:'إسعاف',beacon:[0xff2a2a,0x2a6bff]},
+ fire:{body:0xc62828,stripe:0xffd166,len:3.7,name:'الدفاع المدني',beacon:[0xff2a2a,0xffa62a]},
+ police:{body:0xeef2f5,stripe:0x1d4ed8,len:2.9,name:'المرور والشرطة',beacon:[0xff2a2a,0x2a6bff]},
+ tow:{body:0xe8892b,stripe:0x222222,len:3.4,name:'ونش إنقاذ',beacon:[0xffa62a,0xffa62a]},
+ repair:{body:0xe3e9e8,stripe:0x168f83,len:2.9,name:'فريق صيانة',beacon:[0xffa62a,0xffa62a]},
+ water:{body:0x2a7fd6,stripe:0xffffff,len:3.5,name:'فريق شفط المياه',beacon:[0xffa62a,0x2a6bff]}
+};
+const SCENARIOS={
+ flood:{name:'🌊 فيضان في نخلة جميرا',center:[-16,16],hz:{r:14,core:5.5,vis:9},rain:true,cam:{p:[2,32,44],c:[-16,0,14]},
+  steps:[
+   {t:0,say:'⚠️ أمطار غزيرة — بدأت المياه بالتجمع عند التقاطع'},
+   {t:3,rep:{x:-16,z:16,cat:'المياه',title:'غمر مياه في التقاطع',desc:'غمر مياه كبير في التقاطع وارتفاع سريع في المنسوب — خطر'}},
+   {t:5,unit:{kind:'water',from:'w',rep:0}},
+   {t:8,rep:{x:-16,z:8,cat:'الطرق',title:'مركبات عالقة بسبب المياه',desc:'عدة مركبات توقفت وسط المياه وتسبب ذلك في ازدحام خانق'}},
+   {t:10,unit:{kind:'fire',from:'s',rep:1}},
+   {t:12,rep:{x:-8,z:16,cat:'الإنارة',title:'عطل إشارة المرور بسبب الغمر',desc:'انقطاع كهرباء الإشارة وسلك مكشوف في المياه — خطر كهربائي'}},
+   {t:14,unit:{kind:'repair',from:'w',rep:2}},
+   {t:16,rep:{x:-16,z:24,cat:'المياه',title:'تسرب من أنبوب رئيسي',desc:'تسرب مياه من أنبوب رئيسي بعد الأمطار يزيد منسوب المياه'}},
+   {t:18,unit:{kind:'tow',from:'n',rep:3}}
+  ]},
+ crash:{name:'🚗 حادث تصادم عند التقاطع المركزي',center:[0,0],hz:{r:17,core:5.5,vis:6},rain:false,cam:{p:[17,26,27],c:[0,0,0]},
+  steps:[
+   {t:0,say:'🚨 تصادم مركبتين عند التقاطع المركزي — توقفت الحركة'},
+   {t:2,rep:{x:0,z:0,cat:'الطرق',title:'حادث تصادم بين مركبتين',desc:'حادث تصادم بين مركبتين مع احتمال وجود إصابات — خطر'}},
+   {t:4,unit:{kind:'ambulance',from:'e',rep:0}},
+   {t:6,unit:{kind:'police',from:'n',rep:0}},
+   {t:7,rep:{x:0,z:-8,cat:'الطرق',title:'ازدحام خانق خلف الحادث',desc:'إغلاق مسارين وازدحام خانق خلف موقع الحادث'}},
+   {t:10,rep:{x:8,z:0,cat:'الإنارة',title:'عمود إنارة مصاب بالتصادم',desc:'عمود إنارة تضرر بالتصادم وسلك مكشوف — خطر كهربائي'}},
+   {t:11,unit:{kind:'repair',from:'w',rep:2}},
+   {t:13,unit:{kind:'tow',from:'s',rep:1}}
+  ]}
+};
+const scnEl={hud:document.querySelector('#scnHud'),menu:document.querySelector('#scnMenu')};
+const fmtT=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function scnLog(msg){scn.logs.unshift('<b>'+fmtT(scn.t)+'</b> '+msg);scn.logs.length=Math.min(scn.logs.length,6);document.querySelector('#scnLog').innerHTML=scn.logs.map(l=>'<div>'+l+'</div>').join('');}
+function scnMakeUnit(kind){
+ const C=UNIT_KINDS[kind],g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.75,C.len),material(C.body,.4,.2));body.position.y=.66;g.add(body);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(1.55,.6,C.len*.4),carGlass);cab.position.set(0,1.25,C.len*.18);g.add(cab);
+ const st=new THREE.Mesh(new THREE.BoxGeometry(1.83,.14,C.len+.02),material(C.stripe,.4,.2));st.position.y=.8;g.add(st);
+ for(const sx of [-1,1])for(const sz of [-.34,.34]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.18,12),tireMat);w.rotation.z=Math.PI/2;w.position.set(sx*.9,.3,sz*C.len);g.add(w);}
+ const bs=[0,1].map(i=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.3),new THREE.MeshStandardMaterial({color:C.beacon[i],emissive:C.beacon[i],emissiveIntensity:1}));b.position.set((i?.4:-.4),1.7,C.len*.05);g.add(b);return b;});
+ layers.street.add(g);return{mesh:g,beacons:bs};
+}
+function scnPlan(dep,tx,tz){
+ if(dep.axis==='x'){const xr=nearRoad(tx)+dep.off;return[{x:xr,z:dep.z},{x:xr,z:tz},{x:tx,z:tz}];}
+ const zr=nearRoad(tz)+dep.off;return[{x:dep.x,z:zr},{x:tx,z:zr},{x:tx,z:tz}];
+}
+async function scnSetStatus(id,status){
+ if(id==null)return;
+ const list=loadReports(),r=list.find(x=>x.id===id);
+ if(r){r.status=status;if(status==='مغلق'&&!r.closedAt)r.closedAt=new Date().toISOString();saveReports(list);syncSiteReports();}
+ await CityNet.pushStatus(id,status);
+}
+function scnCreateReport(def){
+ const rep={x:def.x,z:def.z,title:def.title,id:null,at:scn.t,closed:false,ready:null};
+ scn.reps.push(rep);
+ const pct=CityMap.toPct(def.x,def.z),loc={x:pct.x,y:pct.y};
+ const draft={title:def.title,description:def.desc,category:def.cat,dept:def.cat,area:CityMap.describe(loc).label,status:'جديد',priority:'عالية',location:loc,createdAt:new Date().toISOString(),simulated:true};
+ const ai=CityAI.triage(draft,loadReports());ai.priority='عالية';ai.source='rules';draft.ai=ai;
+ rep.ready=CityNet.create(draft).then(saved=>{if(saved)rep.id=saved.id;syncSiteReports();return saved;}).catch(()=>null);
+ scnLog('📍 بلاغ جديد: '+def.title);showToast('🔔 بلاغ طارئ: '+def.title);
+ updateScnHud();
+}
+function scnDispatch(d){
+ const rep=scn.reps[d.rep];if(!rep)return;
+ const dep=DEPOTS[d.from],u=scnMakeUnit(d.kind),C=UNIT_KINDS[d.kind];
+ u.mesh.position.set(dep.x,.08,dep.z);u.points=scnPlan(dep,rep.x,rep.z);u.index=0;u.speed=8.5;u.state='drive';u.rep=rep;u.kind=d.kind;u.sent=scn.t;u.work=6+Math.random()*3;u.t=0;
+ u.mesh.userData={kind:'team',title:C.name+' — استجابة طارئة',assetCode:'EMG-'+String(scn.units.length+1).padStart(2,'0'),district:CityMap.describe(CityMap.toPct(rep.x,rep.z)).district,description:'وحدة استجابة تتجه إلى موقع الحادث ضمن سيناريو الطوارئ.',dept:'الطوارئ',status:'في الطريق إلى الموقع',priority:'عالية',team:C.name};
+ rep.assigned=(rep.assigned||0)+1;scn.units.push(u);scnLog('🚨 انطلاق '+C.name+' إلى الموقع');
+}
+function scnVisuals(key,c){
+ const g=new THREE.Group();g.position.set(c[0],0,c[1]);layers.street.add(g);scn.vis.push(g);
+ if(key==='flood'){
+  const water=new THREE.Mesh(new THREE.CircleGeometry(1,56),new THREE.MeshStandardMaterial({color:0x2d7fd6,transparent:true,opacity:.62,roughness:.06,metalness:.3,depthWrite:false,envMap:envTex,envMapIntensity:1.2}));
+  water.rotation.x=-Math.PI/2;water.position.y=.17;water.scale.setScalar(.01);g.add(water);scn.water=water;
+  scn.rings=[0,1,2].map(i=>{const r=new THREE.Mesh(new THREE.RingGeometry(.92,1,56),new THREE.MeshBasicMaterial({color:0xbfe3ff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.2;g.add(r);return r;});
+ }else{
+  const mk=(col,x,z,ry,tilt)=>{const c=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,.65,2.9),material(col,.45,.3));b.position.y=.55;c.add(b);const k=new THREE.Mesh(new THREE.BoxGeometry(1.4,.55,1.3),carGlass);k.position.set(0,1.1,-.2);c.add(k);c.position.set(x,.08,z);c.rotation.set(0,ry,tilt);g.add(c);return c;};
+  mk(0xc0392b,-.6,-.4,.7,.04);mk(0x2c6fb5,1.1,.9,-.55,-.05);
+  scn.smoke=[0,1,2,3,4,5].map(i=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),new THREE.MeshBasicMaterial({color:0x4a4a4a,transparent:true,opacity:.5,depthWrite:false}));m.userData.ph=i/6;g.add(m);return m;});
+  const glow=new THREE.Mesh(new THREE.RingGeometry(3.6,4,40),new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=.2;g.add(glow);scn.warn=glow;
+  for(let i=0;i<5;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry(.25,.7,8),material(0xff6a1a,.5,.1));const a=i/5*Math.PI*2;cone.position.set(Math.cos(a)*5,.4,Math.sin(a)*5);g.add(cone);}
+ }
+}
+function updateScnHud(){
+ const open=scn.reps.filter(r=>!r.closed).length,closed=scn.reps.length-open;
+ document.querySelector('#scnRep').textContent=scn.reps.length;
+ document.querySelector('#scnUnits').textContent=scn.units.filter(u=>u.state!=='gone').length;
+ document.querySelector('#scnClosed').textContent=closed;
+ document.querySelector('#scnTraf').textContent=Math.round(scn.traf)+'%';
+ const tot=Math.max(scn.def?scn.def.steps.filter(s=>s.rep).length:1,1);
+ document.querySelector('#scnBar').style.width=Math.round(closed/tot*100)+'%';
+}
+function scnStart(key){
+ if(scn.on)scnCleanup(true);
+ const def=SCENARIOS[key];
+ CityNet.ensureAuth().then(ok=>{
+  if(!ok){showToast('يلزم رمز المسؤول لتشغيل السيناريو (يغيّر حالات البلاغات).');return;}
+  Object.assign(scn,{on:true,t:0,key,def,fired:0,units:[],reps:[],vis:[],logs:[],peak:0,traf:0,ended:false,endT:0,intensity:0,water:null,rings:null,smoke:null,warn:null,zoomed:false});
+  scn.hz={x:def.center[0],z:def.center[1],r:.1,core:.1};hazards.push(scn.hz);
+  scnVisuals(key,def.center);
+  scn.rainWas=raining;if(def.rain&&!raining)document.getElementById('rainBtn').click();
+  document.querySelector('#scnName').textContent=def.name;scnEl.hud.classList.add('on');document.querySelector('#scnSum').style.display='none';document.querySelector('#scnLog').style.display='block';
+  scnEl.menu.classList.remove('open');flyTo(def.cam.p,def.cam.c,2600);
+  document.querySelector('#scnLog').innerHTML='';updateScnHud();
+ });
+}
+function scnCleanup(keepRain){
+ hazards.length=0;scn.vis.forEach(v=>layers.street.remove(v));scn.vis=[];
+ scn.units.forEach(u=>layers.street.remove(u.mesh));scn.units=[];
+ if(!keepRain&&scn.def&&scn.def.rain&&!scn.rainWas&&raining)document.getElementById('rainBtn').click();
+ scn.on=false;scnEl.hud.classList.remove('on');
+}
+function scnFinish(){
+ scn.ended=true;scn.endT=scn.t;
+ const resp=scn.units.filter(u=>u.arrived!=null).map(u=>u.arrived-u.sent);
+ const avg=resp.length?Math.round(resp.reduce((a,b)=>a+b,0)/resp.length):0;
+ const sum=document.querySelector('#scnSum');
+ sum.innerHTML='<h4>✅ انتهى الحدث — تقرير الاستجابة</h4><div class="scn-row"><span>المدة الكلية</span><b>'+fmtT(scn.t)+'</b></div><div class="scn-row"><span>البلاغات التي عولجت</span><b>'+scn.reps.length+' / '+scn.reps.length+'</b></div><div class="scn-row"><span>الفرق المشاركة</span><b>'+scn.units.length+'</b></div><div class="scn-row"><span>متوسط زمن الوصول</span><b>'+avg+' ث</b></div><div class="scn-row"><span>ذروة تأثر المرور</span><b>'+Math.round(scn.peak)+'%</b></div>';
+ sum.style.display='block';document.querySelector('#scnLog').style.display='none';
+ showToast('✅ تم احتواء الحدث بالكامل');flyTo([52,43,59],[0,2,0],3000);
+}
+function scenarioUpdate(dt,now){
+ if(!scn.on)return;
+ scn.t+=dt;const def=scn.def,T=scn.t;
+ // 1) تنفيذ خطوات الجدول الزمني
+ while(scn.fired<def.steps.length&&def.steps[scn.fired].t<=T){
+  const s=def.steps[scn.fired++];
+  if(s.say){scnLog(s.say);showToast(s.say);}
+  if(s.rep)scnCreateReport(s.rep);
+  if(s.unit)scnDispatch(s.unit);
+ }
+ // 2) شدّة الحدث: ترتفع تدريجيًا ثم تنخفض مع إغلاق البلاغات
+ const totalReps=def.steps.filter(s=>s.rep).length,closed=scn.reps.filter(r=>r.closed).length;
+ const rise=Math.min(1,T/14),relief=scn.ended?Math.max(0,1-(T-scn.endT)/5):1-.92*(closed/totalReps);
+ scn.intensity=Math.min(rise,relief);
+ scn.hz.r=def.hz.r*Math.max(.02,scn.intensity);scn.hz.core=def.hz.core*Math.max(.02,scn.intensity);
+ // 3) الحركات البصرية
+ if(scn.water){const k=def.hz.vis*scn.intensity;scn.water.scale.setScalar(Math.max(.01,k));scn.water.material.opacity=.45+.2*Math.sin(now*2);
+  scn.rings.forEach((r,i)=>{const ph=((now*.5+i/3)%1);r.scale.setScalar(Math.max(.01,k*(.3+.9*ph)));r.material.opacity=.5*(1-ph)*Math.min(1,scn.intensity*2);});}
+ if(scn.smoke){scn.smoke.forEach(m=>{const ph=(m.userData.ph+now*.18)%1;m.position.set(Math.sin(ph*6+m.userData.ph*9)*.9,1+ph*6,Math.cos(ph*5)*.7);m.scale.setScalar((.5+ph*1.6)*Math.max(.1,scn.intensity));m.material.opacity=.55*(1-ph)*Math.min(1,scn.intensity*1.5);});
+  scn.warn.material.opacity=(.35+.35*Math.sin(now*7))*Math.min(1,scn.intensity*1.5);}
+ // 4) الوحدات
+ scn.units.forEach(u=>{
+  if(u.state==='gone')return;
+  const f=Math.sin(now*14)>0;u.beacons[0].material.emissiveIntensity=f?1.6:.1;u.beacons[1].material.emissiveIntensity=f?.1:1.6;
+  if(u.state==='drive'){
+   const p=u.points[u.index],dx=p.x-u.mesh.position.x,dz=p.z-u.mesh.position.z,d=Math.hypot(dx,dz);
+   if(d<.35){u.index++;if(u.index>=u.points.length){u.state='work';u.arrived=T;u.t=0;u.mesh.userData.status='في موقع الحدث';
+     scnLog('✅ وصل '+UNIT_KINDS[u.kind].name+' ('+Math.round(T-u.sent)+' ث)');
+     if(!u.rep.progress){u.rep.progress=true;if(u.rep.id==null)u.rep.ready.then(()=>scnSetStatus(u.rep.id,'قيد التنفيذ'));else scnSetStatus(u.rep.id,'قيد التنفيذ');}
+     if(!scn.zoomed){scn.zoomed=true;flyTo([def.center[0]+9,13,def.center[1]+13],[def.center[0],0,def.center[1]],2400);}}}
+   else{const st=Math.min(d,u.speed*dt);u.mesh.position.x+=dx/d*st;u.mesh.position.z+=dz/d*st;u.mesh.rotation.y=Math.atan2(dx,dz);}
+  }else if(u.state==='work'){
+   u.t+=dt;
+   if(u.t>=u.work){u.state='leave';u.t=0;
+    u.rep.done=(u.rep.done||0)+1;
+    if(!u.rep.closed&&u.rep.done>=u.rep.assigned){u.rep.closed=true;scnLog('🟢 أُغلق: '+u.rep.title);const go=()=>scnSetStatus(u.rep.id,'مغلق');if(u.rep.id==null)u.rep.ready.then(go);else go();}
+   }
+  }else if(u.state==='leave'){
+   u.t+=dt;u.mesh.scale.setScalar(Math.max(.01,1-u.t/1.6));if(u.t>1.6){u.state='gone';layers.street.remove(u.mesh);}
+  }
+ });
+ // 5) أثر المرور
+ const n=trafficCars.length||1,slow=trafficCars.filter(c=>c.currentSpeed<c.speed*.45).length,pct=slow/n*100;
+ scn.traf+=(pct-scn.traf)*Math.min(1,dt*2);scn.peak=Math.max(scn.peak,scn.traf);
+ document.querySelector('#scnClock').textContent=fmtT(T);updateScnHud();
+ // 6) الإنهاء
+ if(!scn.ended&&scn.fired>=def.steps.length&&scn.reps.length&&scn.reps.every(r=>r.closed)&&scn.units.every(u=>u.state==='gone'||u.state==='leave'))scnFinish();
+ if(scn.ended&&T-scn.endT>5.2&&scn.vis.length){hazards.length=0;scn.vis.forEach(v=>layers.street.remove(v));scn.vis=[];if(def.rain&&!scn.rainWas&&raining)document.getElementById('rainBtn').click();}
+}
+document.querySelector('#scnBtn').onclick=()=>scnEl.menu.classList.add('open');
+document.querySelector('#scnMenuX').onclick=()=>scnEl.menu.classList.remove('open');
+scnEl.menu.addEventListener('click',e=>{if(e.target===scnEl.menu)scnEl.menu.classList.remove('open');});
+document.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>scnStart(b.dataset.scn));
+document.querySelector('#scnStop').onclick=()=>{scnCleanup(false);showToast('أُنهي السيناريو');};
+document.querySelector('#scnAgain').onclick=()=>{const k=scn.key;scnCleanup(false);scnEl.menu.classList.add('open');};
+// ===== واقعية إضافية: تفاصيل أسطح المباني، أضواء تحذير ليلية، أضواء المركبات، أسفلت مبتل عند المطر =====
+const ambient={blink:[],beams:[]};
+(function(){
+ const bc=document.createElement('canvas');bc.width=64;bc.height=128;const bg=bc.getContext('2d'),gr=bg.createLinearGradient(0,0,0,128);
+ gr.addColorStop(0,'rgba(255,240,200,.9)');gr.addColorStop(1,'rgba(255,240,200,0)');bg.fillStyle=gr;bg.beginPath();bg.moveTo(22,0);bg.lineTo(42,0);bg.lineTo(64,128);bg.lineTo(0,128);bg.closePath();bg.fill();
+ const beamGeo=new THREE.PlaneGeometry(2.4,5.2),beamMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+ trafficCars.forEach(c=>{const b=new THREE.Mesh(beamGeo,beamMat);b.rotation.x=-Math.PI/2;b.position.set(0,.14,3.9);b.visible=false;c.mesh.add(b);ambient.beams.push(b);});
+})();
+let ambNight=null,ambRain=null;
+function ambientUpdate(t){
+ ambient.blink.forEach(b=>{b.m.visible=((t*.9+b.ph)%1)<.3;});
+ if(night!==ambNight){ambNight=night;ambient.beams.forEach(b=>{b.visible=night;});}
+ if(raining!==ambRain){ambRain=raining;asphalt.envMap=raining?envTex:null;asphalt.envMapIntensity=1.1;asphalt.needsUpdate=true;}
+}
+const clock=new THREE.Clock();let frameHandle=0,lastCommandUpdate=0,lastAnalytics=0;function animate(){frameHandle=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033),t=clock.elapsedTime;scenarioUpdate(dt,t);ambientUpdate(t);issueObjects.forEach((o,i)=>{o.children[1].position.y=1.45+Math.sin(t*2.2+i)*.10;o.children[2].rotation.z=t*.32;});updateTraffic(dt);if(document.querySelector('#commandOverlay').classList.contains('open')&&t-lastCommandUpdate>1.25){renderCommandCenter();lastCommandUpdate=t;}if(document.querySelector('#analyticsOverlay').classList.contains('open')&&t-lastAnalytics>1.25){renderAnalytics();lastAnalytics=t;}controls.autoRotate=rotating;controls.autoRotateSpeed=.7;controls.update();if(FX.on)composer.render();else renderer.render(scene,camera);}animate();
+setTimeout(()=>{const l=document.querySelector('#loading');l.style.opacity='0';setTimeout(()=>l.remove(),650);},900);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameHandle);}else{clock.getDelta();animate();}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+</script>
+</body></html>

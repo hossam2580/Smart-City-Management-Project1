@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حول CITY OS — نظام تشغيل مدينة ذكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .hero { background: var(--navy); color: #fff; padding: 90px 0 110px; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,194,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,194,255,.06) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
+    .hero::after { content: ''; position: absolute; top: -220px; right: -160px; width: 640px; height: 640px; background: radial-gradient(circle, rgba(0,194,255,.2), transparent 62%); pointer-events: none; }
+    .hero-inner { position: relative; z-index: 2; text-align: center; max-width: 880px; margin: 0 auto; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,194,255,.12); border: 1px solid rgba(0,194,255,.35); color: var(--cyan); padding: 6px 16px; border-radius: 99px; font-size: .85rem; margin-bottom: 22px; letter-spacing: 1px; }
+    .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.5); } }
+    .hero h1 { font-size: clamp(2rem, 5.2vw, 3.6rem); line-height: 1.25; font-weight: 700; margin-bottom: 16px; }
+    .hero h1 .accent { background: linear-gradient(90deg, var(--cyan), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { font-size: 1.18rem; color: rgba(255,255,255,.72); max-width: 680px; margin: 0 auto 32px; }
+    .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .stats { position: relative; z-index: 3; margin-top: -52px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { background: #fff; border-radius: 16px; padding: 22px 18px; text-align: center; box-shadow: 0 10px 36px rgba(11,31,58,.14); border: 1px solid var(--border); }
+    .stat b { display: block; font-size: 2.2rem; color: var(--navy); line-height: 1.1; }
+    .stat span { font-size: .85rem; color: var(--text-muted); }
+    .stat.hot b { color: #e5484d; }
+    section.block { padding: 72px 0 0; }
+    .sec-head { text-align: center; margin-bottom: 36px; }
+    .sec-head small { color: var(--cyan); font-weight: 700; letter-spacing: 2px; font-size: .78rem; }
+    .sec-head h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); color: var(--navy); margin-top: 4px; }
+    .sec-head p { color: var(--text-muted); max-width: 640px; margin: 8px auto 0; }
+    .intro-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
+    .intro-grid p { font-size: 1.05rem; margin-bottom: 14px; color: var(--text); }
+    .map-card { background: #0a1c2b; border-radius: 20px; padding: 12px; box-shadow: 0 18px 50px rgba(11,31,58,.25); }
+    .map-card .city { aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; }
+    .map-card .city svg { width: 100%; height: 100%; display: block; }
+    .map-card figcaption { color: #8fb4cc; font-size: .8rem; text-align: center; padding: 10px 4px 2px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .fcard { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform .25s, box-shadow .25s, border-color .25s; }
+    .fcard:hover { transform: translateY(-5px); box-shadow: 0 14px 34px rgba(11,31,58,.12); border-color: var(--cyan); }
+    .fcard .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 1.6rem; background: linear-gradient(135deg, rgba(0,194,255,.14), rgba(0,224,164,.14)); margin-bottom: 14px; }
+    .fcard h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: 6px; }
+    .fcard p { font-size: .92rem; color: var(--text-muted); }
+    .flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; position: relative; }
+    .flow::before { content: ''; position: absolute; top: 34px; right: 8%; left: 8%; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--green)); opacity: .5; }
+    .step { text-align: center; position: relative; z-index: 1; }
+    .step .bub { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%; background: #fff; border: 2px solid var(--cyan); display: grid; place-items: center; font-size: 1.7rem; box-shadow: 0 8px 22px rgba(0,194,255,.2); }
+    .step .no { font-size: .72rem; color: var(--cyan); font-weight: 700; }
+    .step h4 { font-size: .98rem; color: var(--navy); margin: 2px 0 4px; }
+    .step p { font-size: .82rem; color: var(--text-muted); }
+    .dark { background: var(--navy); color: #fff; margin-top: 72px; padding: 72px 0; position: relative; overflow: hidden; }
+    .dark::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,194,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,194,255,.05) 1px, transparent 1px); background-size: 44px 44px; }
+    .dark .container { position: relative; }
+    .dark .sec-head h2 { color: #fff; }
+    .dark .sec-head p { color: rgba(255,255,255,.65); }
+    .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 32px; }
+    .pcard { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 20px 16px; }
+    .pcard b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--cyan); color: var(--navy); font-size: .9rem; margin-bottom: 10px; }
+    .pcard h4 { font-size: 1rem; margin-bottom: 6px; }
+    .pcard p { font-size: .84rem; color: rgba(255,255,255,.68); }
+    .ctrl { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; }
+    .ctrl h4 { padding: 14px 18px; background: rgba(0,194,255,.12); color: var(--cyan); font-size: .95rem; }
+    .ctrl .row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding: 12px 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: .9rem; }
+    .ctrl .row span:first-child { color: #ffd9a8; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 36px; }
+    .chip { background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 8px 18px; font-size: .9rem; color: var(--navy); font-weight: 600; box-shadow: 0 3px 10px rgba(11,31,58,.05); }
+    .road { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; }
+    .road h3 { color: var(--navy); margin-bottom: 10px; }
+    .road li { margin: 8px 0; color: var(--text); list-style: none; padding-inline-start: 26px; position: relative; font-size: .95rem; }
+    .road li::before { content: '◆'; color: var(--cyan); position: absolute; inset-inline-start: 0; font-size: .75rem; top: 5px; }
+    .note { margin: 40px 0 0; background: rgba(255,122,69,.1); border: 1px solid rgba(255,122,69,.35); color: #7a3a1d; padding: 14px 20px; border-radius: 12px; text-align: center; font-size: .92rem; }
+    .cta { text-align: center; padding: 64px 0 72px; }
+    .cta h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--navy); margin-bottom: 18px; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s, transform .6s; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .intro-grid { grid-template-columns: 1fr; }
+      .grid3 { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: repeat(2, 1fr); gap: 22px; } .flow::before { display: none; }
+      .pipe { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) { .grid3, .pipe { grid-template-columns: 1fr; } .ctrl .row { grid-template-columns: 1fr; gap: 2px; } .hero { padding: 64px 0 90px; } }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .badge i { animation: none; } }
+  </style>
+<link rel="stylesheet" href="css/maplibre-gl.css"/>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS</a>
+      <nav class="nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="about.html" class="active">حول</a>
+        <a href="admin.html">لوحة التحكم</a>
+        <a href="dubai.html">رؤية المدينة 3D</a>
+        <a href="report.html" class="nav-cta">أرسل بلاغ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="badge"><i></i> نموذج تجريبي حيّ</div>
+      <h1><span class="accent" id="aName">CITY OS DUBAI</span><br />أكثر من مدينة ذكية</h1>
+      <p class="lead" id="aTagline"></p>
+      <div class="actions">
+        <a href="dubai.html" class="btn-solid">🏙️ ادخل المدينة 3D</a>
+        <a href="report.html" class="btn-outline" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35);">📱 أرسل بلاغًا</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container stats">
+    <div class="stats-grid">
+      <div class="stat"><b id="sTotal">0</b><span>إجمالي البلاغات</span></div>
+      <div class="stat"><b id="sOpen">0</b><span>بلاغات مفتوحة الآن</span></div>
+      <div class="stat hot"><b id="sHigh">0</b><span>أولوية عالية مفتوحة</span></div>
+      <div class="stat"><b id="sClosed">0</b><span>تمت معالجتها</span></div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="container intro-grid">
+      <div class="reveal">
+        <div class="sec-head" style="text-align:right;margin-bottom:18px;"><small>ما هو المشروع</small><h2>مدينة كاملة في مركز تحكم واحد</h2></div>
+        <div id="aIntro"></div>
+      </div>
+      <figure class="map-card reveal">
+        <div class="city" id="cityMap"></div>
+        <figcaption>خريطة المدينة الحيّة — النقاط الملوّنة بلاغات مفتوحة، اضغط أي نقطة لفتح البلاغ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="sec-head reveal"><small>المميزات</small><h2>كل ما تحتاجه مدينة ذكية في منصة واحدة</h2><p>من لحظة البلاغ حتى الإغلاق والتقرير، في بيئة موحدة تعمل مباشرة.</p></div>
+      <div class="grid3" id="aFeatures"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="sec-head reveal"><small>كيف يعمل</small><h2>رحلة البلاغ من الجوال إلى المدينة</h2><p>ست خطوات تتم خلال ثوانٍ، وتُرى مباشرة على كل الشاشات.</p></div>
+      <div class="flow" id="aSteps"></div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="container">
+      <div class="sec-head reveal"><small>المدينة ثلاثية الأبعاد</small><h2>كيف تعمل المدينة 3D</h2><p id="aTwinIntro"></p></div>
+      <div class="pipe" id="aPipe"></div>
+      <div class="ctrl reveal"><h4>🎮 طريقة التحكم والاستكشاف</h4><div id="aCtrl"></div></div>
+      <div class="actions" style="margin-top:28px;"><a href="dubai.html" class="btn-solid">جرّب المدينة الآن ←</a><a href="dubai.html?expo=1" class="btn-outline" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35);">🎪 وضع المعرض</a></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="container">
+      <div class="sec-head reveal"><small>التقنيات والرؤية</small><h2>مبني بتقنيات حديثة، وطموحه أكبر</h2></div>
+      <div class="chips" id="aTech"></div>
+      <div class="road reveal"><h3>🚀 الخطوات القادمة</h3><ul id="aRoad"></ul></div>
+      <div class="note" id="aNote"></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container reveal">
+      <h2>جاهز لترى مدينتك تتفاعل معك؟</h2>
+      <div class="actions"><a href="dubai.html" class="btn-solid">ادخل المدينة 3D</a><a href="report.html" class="btn-outline">أرسل بلاغًا وشاهده يظهر</a></div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/vendor/maplibre-gl.js"></script>
+  <script src="js/realmap.js"></script>
+  <script src="js/about-content.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    $('aName').textContent = ABOUT.name;
+    $('aTagline').textContent = ABOUT.tagline + ' — ' + ABOUT.intro[0];
+    $('aIntro').innerHTML = ABOUT.intro.map(p => `<p>${p}</p>`).join('');
+    $('aFeatures').innerHTML = ABOUT.features.map(f => `<div class="fcard reveal"><div class="ic">${f.i}</div><h3>${f.t}</h3><p>${f.d}</p></div>`).join('');
+    $('aSteps').innerHTML = ABOUT.steps.map((s, i) => `<div class="step reveal"><div class="bub">${s.i}</div><div class="no">الخطوة ${i + 1}</div><h4>${s.t}</h4><p>${s.d}</p></div>`).join('');
+    $('aTwinIntro').textContent = ABOUT.twin.intro;
+    $('aPipe').innerHTML = ABOUT.twin.pipeline.map((p, i) => `<div class="pcard reveal"><b>${i + 1}</b><h4>${p.t}</h4><p>${p.d}</p></div>`).join('');
+    $('aCtrl').innerHTML = ABOUT.twin.controls.map(c => `<div class="row"><span>${c.k}</span><span>${c.v}</span></div>`).join('');
+    $('aTech').innerHTML = ABOUT.tech.map(t => `<span class="chip">${t}</span>`).join('');
+    $('aRoad').innerHTML = ABOUT.roadmap.map(r => `<li>${r}</li>`).join('');
+    $('aNote').textContent = ABOUT.note;
+
+    function countTo(el, to) {
+      const from = +el.textContent || 0, t0 = performance.now(), ms = 900;
+      (function f(now) { const k = Math.min(1, (now - t0) / ms); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+    }
+    function refresh() {
+      const r = loadReports(), open = r.filter(x => x.status !== 'مغلق');
+      countTo($('sTotal'), r.length); countTo($('sOpen'), open.length);
+      countTo($('sHigh'), open.filter(x => x.priority === 'عالية').length); countTo($('sClosed'), r.length - open.length);
+      if (!window.__rm) window.__rm = RealMap.mount($('cityMap'), { reports: r, pitch: 55, onReport: id => { location.href = 'report-detail.html?id=' + encodeURIComponent(id); } });
+      else window.__rm.setReports(r);
+    }
+    refresh();
+    window.addEventListener('cityos:reports', refresh);
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+      document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+    } else document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تتبع البلاغ — CITY OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .page { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+    .search-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); padding: 36px 32px; text-align: center; }
+    .search-card h1 { font-size: clamp(1.4rem, 4vw, 1.8rem); color: var(--navy); margin-bottom: 8px; }
+    .search-card p { color: var(--text-muted); margin-bottom: 24px; }
+    .search-form { display: flex; gap: 10px; max-width: 400px; margin: 0 auto; }
+    .search-form input { flex: 1; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; text-align: center; letter-spacing: 1px; background: var(--gray); transition: border-color 0.2s; }
+    .search-form input:focus { outline: none; border-color: var(--cyan); background: var(--white); }
+    .search-form button { padding: 13px 26px; background: var(--cyan); color: var(--navy); border-radius: 10px; font-weight: 700; font-size: 1rem; transition: all 0.2s; }
+    .search-form button:hover { background: var(--green); transform: translateY(-1px); }
+    .error-msg { color: var(--orange); font-size: 0.92rem; margin-top: 14px; display: none; }
+    .error-msg.show { display: block; }
+    
+    .detail-view { display: none; }
+    .detail-view.show { display: block; }
+    .report-head { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; margin-bottom: 20px; }
+    .report-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .report-id { font-size: 0.85rem; color: var(--text-muted); }
+    .report-id strong { color: var(--navy); font-size: 1.1rem; font-weight: 800; }
+    .report-title { font-size: 1.35rem; color: var(--navy); margin-bottom: 16px; }
+    .report-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .info-item .info-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px; }
+    .info-item .info-value { font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+    
+    .timeline-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+    .timeline-card h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 22px; }
+    .timeline { position: relative; padding-right: 36px; }
+    .timeline::before { content: ''; position: absolute; top: 12px; bottom: 12px; right: 14px; width: 2px; background: var(--border); }
+    .tl-item { position: relative; padding-bottom: 28px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot { position: absolute; right: 0; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: var(--gray); border: 2px solid var(--border); display: grid; place-items: center; font-size: 0.85rem; z-index: 2; }
+    .tl-item.done .tl-dot { background: var(--green); border-color: var(--green); color: var(--white); }
+    .tl-item.active .tl-dot { background: var(--cyan); border-color: var(--cyan); color: var(--navy); animation: pulseDot 1.8s infinite; }
+    @keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,194,255,0.4); } 50% { box-shadow: 0 0 0 8px rgba(0,194,255,0); } }
+    .tl-content { padding-right: 46px; }
+    .tl-title { font-weight: 600; color: var(--navy); font-size: 0.98rem; margin-bottom: 3px; }
+    .tl-desc { font-size: 0.87rem; color: var(--text-muted); }
+    .tl-item:not(.done):not(.active) .tl-title { color: var(--text-muted); }
+    
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    
+    @media (max-width: 600px) { .page { padding: 28px 16px 60px; } .search-form { flex-direction: column; } .report-head, .timeline-card, .search-card { padding: 22px 18px; } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS</a>
+      <span style="display:flex;gap:18px;align-items:center;"><a href="about.html" class="back-link">حول</a><a href="index.html" class="back-link">→ العودة للرئيسية</a></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="searchView" class="search-card">
+      <h1>تتبّع بلاغك</h1>
+      <p>أدخل رقم البلاغ لمتابعة الحالة</p>
+      <form class="search-form" id="searchForm">
+        <input type="text" id="searchInput" placeholder="مثال: 1247" required />
+        <button type="submit">تتبّع</button>
+      </form>
+      <div class="error-msg" id="errorMsg">لم يتم العثور على بلاغ بهذا الرقم</div>
+    </div>
+
+    <div id="detailView" class="detail-view">
+      <div class="report-head">
+        <div class="report-meta">
+          <div class="report-id">رقم البلاغ: <strong id="reportId"></strong></div>
+          <div id="reportStatus"></div>
+        </div>
+        <h2 class="report-title" id="reportTitle"></h2>
+        <div class="report-info">
+          <div class="info-item"><div class="info-label">القسم المسؤول</div><div class="info-value" id="reportDept"></div></div>
+          <div class="info-item"><div class="info-label">الموقع</div><div class="info-value" id="reportArea"></div></div>
+          <div class="info-item"><div class="info-label">الأولوية</div><div class="info-value" id="reportPriority"></div></div>
+          <div class="info-item"><div class="info-label">تاريخ الإرسال</div><div class="info-value" id="reportDate"></div></div>
+        </div>
+      </div>
+
+      <div class="timeline-card">
+        <h3>مسار البلاغ</h3>
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <div class="actions">
+        <a href="report.html" class="btn-outline">إرسال بلاغ آخر</a>
+        <a href="track.html" class="btn-outline">تتبع بلاغ آخر</a>
+        <a href="index.html" class="btn-solid">الرئيسية</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script>
+    const searchView  = document.getElementById('searchView');
+    const detailView  = document.getElementById('detailView');
+    const searchForm  = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const errorMsg    = document.getElementById('errorMsg');
+
+    const STAGES = [
+      { key: 'received', title: 'تم استلام البلاغ', desc: 'وصل البلاغ إلى النظام' },
+      { key: 'assigned', title: 'تحويل للقسم المختص', desc: 'تم تحديد القسم المسؤول' },
+      { key: 'progress', title: 'قيد التنفيذ', desc: 'الفريق يعمل على المعالجة' },
+      { key: 'closed',   title: 'تم الإغلاق', desc: 'أُنجز البلاغ وأُغلق' }
+    ];
+
+    function getStageIndex(status) {
+      if (status === 'جديد') return 1;
+      if (status === 'قيد التنفيذ') return 2;
+      if (status === 'مغلق') return 3;
+      return 0;
+    }
+
+    function renderTimeline(report) {
+      const stageIdx = getStageIndex(report.status);
+      document.getElementById('timeline').innerHTML = STAGES.map((s, i) => {
+        let cls = '';
+        if (i < stageIdx) cls = 'done';
+        if (i === stageIdx) cls = i === 3 ? 'done' : 'active';
+        return `
+          <div class="tl-item ${cls}">
+            <div class="tl-dot">${i < stageIdx || (i === 3 && stageIdx === 3) ? '✓' : i + 1}</div>
+            <div class="tl-content">
+              <div class="tl-title">${s.title}</div>
+              <div class="tl-desc">${s.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReport(report) {
+      document.getElementById('reportId').textContent = `#${report.id}`;
+      document.getElementById('reportTitle').textContent = report.title;
+      document.getElementById('reportDept').textContent = report.dept;
+      document.getElementById('reportArea').textContent = report.area || 'غير محدد';
+      document.getElementById('reportPriority').textContent = report.priority;
+      document.getElementById('reportStatus').innerHTML = statusBadge(report.status);
+      const d = new Date(report.createdAt);
+      document.getElementById('reportDate').textContent = d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+      renderTimeline(report);
+      searchView.style.display = 'none';
+      detailView.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function findReport(id) {
+      const reports = loadReports();
+      return reports.find(r => String(r.id) === String(id));
+    }
+
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = searchInput.value.trim().replace('#', '');
+      if (!id) return;
+      const report = findReport(id);
+      errorMsg.classList.remove('show');
+      if (!report) return errorMsg.classList.add('show');
+      renderReport(report);
+    });
+
+    window.addEventListener('cityos:reports', () => {
+      const shown = detailView.classList.contains('show');
+      const id = shown ? document.getElementById('reportId').textContent.replace('#', '') : new URLSearchParams(window.location.search).get('id');
+      if (!id) return;
+      const fresh = findReport(id);
+      if (fresh) { errorMsg.classList.remove('show'); renderReport(fresh); }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const idFromUrl = params.get('id');
+    if (idFromUrl) {
+      (async () => {
+        searchInput.value = idFromUrl;
+        let report = findReport(idFromUrl);
+        if (!report) { await CityNet.ready; report = findReport(idFromUrl); }   // جهاز جديد: ننتظر بلاغات الخادم
+        if (report) renderReport(report); else errorMsg.classList.add('show');
+      })();
+    }
+  </script>
+</body>
+</html>

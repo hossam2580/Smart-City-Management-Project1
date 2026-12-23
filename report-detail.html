@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل البلاغ — CITY OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+    .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .detail-title h1 { font-size: 1.5rem; color: var(--navy); margin-bottom: 4px; }
+    .detail-title .meta { font-size: 0.9rem; color: var(--text-muted); }
+    .detail-title .meta strong { color: var(--navy); }
+    
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    
+    .card h3 { font-size: 1rem; color: var(--navy); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+    .info-item .info-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+    .info-item .info-value { font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+    .description-box { background: var(--gray); padding: 14px 16px; border-radius: 10px; color: var(--text); font-size: 0.95rem; line-height: 1.8; }
+    
+    .mini-map { position: relative; height: 160px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(11,31,58,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(11,31,58,0.04) 1px, transparent 1px), linear-gradient(135deg, #e8eff7, #f4f8fc); background-size: 24px 24px, 24px 24px, 100% 100%; }
+    .mini-map .pin { position: absolute; width: 20px; height: 20px; border-radius: 50% 50% 50% 0; background: var(--orange); transform: rotate(-45deg) translate(-50%, -50%); box-shadow: 0 4px 12px rgba(255,122,69,0.5); transform-origin: 0 0; }
+    .mini-map .pin::after { content: ''; position: absolute; inset: 5px; background: var(--white); border-radius: 50%; }
+    
+    .actions-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); position: sticky; top: 84px; }
+    .actions-card h3 { font-size: 1rem; color: var(--navy); margin-bottom: 6px; }
+    .actions-card .hint { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px; }
+    .status-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .status-btn { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: 10px; background: var(--gray); border: 1.5px solid var(--border); color: var(--navy); font-weight: 600; font-size: 0.95rem; text-align: right; transition: all 0.2s; }
+    .status-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0,194,255,0.05); transform: translateX(-3px); }
+    .status-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .status-btn.current { border-color: var(--cyan); background: rgba(0,194,255,0.08); cursor: default; }
+    .status-btn .btn-icon { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; flex-shrink: 0; }
+    .status-btn.progress .btn-icon { background: rgba(0,194,255,0.15); color: #0088B3; }
+    .status-btn.closed .btn-icon { background: rgba(0,224,164,0.15); color: #009368; }
+    
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(11,31,58,0.55); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: var(--white); border-radius: 16px; padding: 28px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(11,31,58,0.3); animation: pop 0.25s ease; }
+    @keyframes pop { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .modal h4 { font-size: 1.15rem; color: var(--navy); margin-bottom: 8px; }
+    .modal p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 22px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+    
+    .not-found { text-align: center; padding: 80px 20px; display: none; }
+    .not-found.show { display: block; }
+    .not-found h2 { color: var(--navy); margin-bottom: 8px; }
+    .not-found p { color: var(--text-muted); margin-bottom: 24px; }
+    
+    @media (max-width: 600px) { .page { padding: 20px 14px 60px; } .card, .actions-card { padding: 18px; } .actions-card { position: static; } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS</a>
+      <span style="display:flex;gap:18px;align-items:center;"><a href="about.html" class="back-link">حول</a><a href="admin.html" class="back-link">→ العودة للوحة التحكم</a></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="not-found" id="notFound">
+      <h2>البلاغ غير موجود</h2>
+      <p>تأكد من رقم البلاغ أو العودة للوحة التحكم</p>
+      <a href="admin.html" class="btn-solid">العودة للوحة التحكم</a>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+      <div class="detail-head">
+        <div class="detail-title">
+          <h1 id="reportTitle">—</h1>
+          <div class="meta">رقم البلاغ: <strong id="reportId">—</strong> &nbsp;·&nbsp; تاريخ الإرسال: <span id="reportDate">—</span></div>
+        </div>
+        <div id="reportStatus"></div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="card" style="margin-bottom: 20px;">
+            <h3>معلومات البلاغ</h3>
+            <div class="info-grid">
+              <div class="info-item"><div class="info-label">القسم المسؤول</div><div class="info-value" id="reportDept">—</div></div>
+              <div class="info-item"><div class="info-label">الموقع</div><div class="info-value" id="reportArea">—</div></div>
+              <div class="info-item"><div class="info-label">الأولوية</div><div class="info-value" id="reportPriority">—</div></div>
+              <div class="info-item"><div class="info-label">النوع</div><div class="info-value" id="reportCategory">—</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 20px;">
+            <h3>الوصف</h3>
+            <div class="description-box" id="reportDescription">—</div>
+            <img id="reportPhoto" alt="صورة البلاغ" style="display:none;margin-top:12px;width:100%;max-height:360px;object-fit:cover;border-radius:12px;border:1px solid var(--border)" />
+          </div>
+
+          <div class="card" id="aiCard" style="display:none; margin-bottom: 20px;">
+            <h3>🤖 تحليل الذكاء الاصطناعي</h3>
+            <div class="description-box" id="aiText"></div>
+          </div>
+
+          <div class="card">
+            <h3>الموقع على الخريطة</h3>
+            <div class="mini-map" id="miniMap"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="actions-card">
+            <h3>تغيير الحالة</h3>
+            <p class="hint" id="statusHint">—</p>
+            <div class="status-actions" id="statusActions"></div>
+            <a href="track.html" id="trackLink" class="btn-outline" style="display:block; text-align:center;">عرض صفحة التتبع</a>
+            <a href="dubai.html" id="map3dLink" class="btn-solid" style="display:block; text-align:center; margin-top:10px;">عرض على خريطة دبي</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h4 id="modalTitle">تأكيد التغيير</h4>
+      <p id="modalDesc">هل أنت متأكد؟</p>
+      <div class="modal-actions">
+        <button class="btn-outline" id="modalCancel">إلغاء</button>
+        <button class="btn-solid" id="modalConfirm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    let currentReport = null;
+    let pendingStatus = null;
+    let reports = [];
+
+    const mainContent = document.getElementById('mainContent');
+    const notFound = document.getElementById('notFound');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalConfirm = document.getElementById('modalConfirm');
+    const modalCancel = document.getElementById('modalCancel');
+
+    function loadReport() {
+      reports = loadReports();
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) return null;
+      return reports.find(r => String(r.id) === String(id));
+    }
+
+    function renderReport(report) {
+      document.getElementById('reportTitle').textContent = report.title;
+      document.getElementById('reportId').textContent = `#${report.id}`;
+      document.getElementById('reportDept').textContent = report.dept;
+      document.getElementById('reportArea').textContent = report.area || 'غير محدد';
+      document.getElementById('reportCategory').textContent = report.category || report.dept;
+      document.getElementById('reportDescription').textContent = report.description || report.title;
+      const ph = document.getElementById('reportPhoto');
+      if (/^\/photos\/\d+\.jpg$/.test(report.photo || '')) { ph.src = report.photo; ph.style.display = 'block'; } else ph.style.display = 'none';
+      document.getElementById('reportStatus').innerHTML = statusBadge(report.status);
+      
+      const prioMap = { 'عالية': '<span class="prio prio-high">عالية</span>', 'متوسطة': '<span class="prio prio-med">متوسطة</span>', 'منخفضة': '<span class="prio prio-low">منخفضة</span>' };
+      document.getElementById('reportPriority').innerHTML = prioMap[report.priority] || prioMap['متوسطة'];
+      
+      const d = new Date(report.createdAt);
+      document.getElementById('reportDate').textContent = d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+      document.getElementById('trackLink').href = `track.html?id=${report.id}`;
+      document.getElementById('map3dLink').href = `dubai.html?report=${report.id}`;
+      const aiCard = document.getElementById('aiCard');
+      if (report.ai) {
+        aiCard.style.display = 'block';
+        document.getElementById('aiText').innerHTML = `درجة الأولوية: <strong>${report.ai.score}</strong> — الإنجاز المتوقع: ${report.ai.etaDays} يوم<br>الأسباب: ${report.ai.reasons.join(' • ')}${report.ai.duplicateOf ? `<br>⚠️ يُحتمل تكراره للبلاغ <a href="report-detail.html?id=${report.ai.duplicateOf}">#${report.ai.duplicateOf}</a>` : ''}`;
+      } else aiCard.style.display = 'none';
+      
+      const map = document.getElementById('miniMap');
+      const loc = report.location || { x: 50, y: 50 };
+      map.innerHTML = `<div class="pin" style="left:${loc.x}%; top:${loc.y}%;"></div>`;
+      
+      renderStatusActions(report);
+    }
+
+    function renderStatusActions(report) {
+      const container = document.getElementById('statusActions');
+      const hint = document.getElementById('statusHint');
+      const statuses = [
+        { key: 'جديد', label: 'جديد — لم يبدأ' },
+        { key: 'قيد التنفيذ', label: 'قيد التنفيذ' },
+        { key: 'مغلق', label: 'مغلق — منجز' }
+      ];
+      const currentIdx = statuses.findIndex(s => s.key === report.status);
+
+      container.innerHTML = statuses.map((s, i) => {
+        const isCurrent = s.key === report.status;
+        const isDisabled = isCurrent || i < currentIdx;
+        const cls = isCurrent ? 'current' : '';
+        const icon = isCurrent ? '●' : (i < currentIdx ? '✓' : i + 1);
+        return `<button class="status-btn ${cls} ${s.key === 'قيد التنفيذ' ? 'progress' : ''} ${s.key === 'مغلق' ? 'closed' : ''}" data-status="${s.key}" ${isDisabled ? 'disabled' : ''}><span class="btn-icon">${icon}</span>${s.label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.status-btn:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => openConfirm(btn.dataset.status));
+      });
+
+      if (report.status === 'جديد') hint.textContent = 'البلاغ مستلم — ابدأ التنفيذ عند جاهزية الفريق.';
+      else if (report.status === 'قيد التنفيذ') hint.textContent = 'الفريق يعمل على البلاغ — أغلقه عند الانتهاء.';
+      else hint.textContent = 'البلاغ مغلق. لا يمكن تغيير حالته.';
+    }
+
+    function openConfirm(newStatus) {
+      pendingStatus = newStatus;
+      modalTitle.textContent = 'تأكيد تغيير الحالة';
+      modalDesc.textContent = `سيتم تحويل البلاغ إلى الحالة: "${newStatus}". هل تريد المتابعة؟`;
+      modalBackdrop.classList.add('show');
+    }
+
+    function closeConfirm() { modalBackdrop.classList.remove('show'); pendingStatus = null; }
+    modalCancel.addEventListener('click', closeConfirm);
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeConfirm(); });
+
+    modalConfirm.addEventListener('click', () => {
+      if (!pendingStatus || !currentReport) return;
+      const idx = reports.findIndex(r => String(r.id) === String(currentReport.id));
+      if (idx !== -1) {
+        reports[idx].status = pendingStatus;
+        if (pendingStatus === 'مغلق') reports[idx].closedAt = new Date().toISOString();
+        saveReports(reports);
+        CityNet.pushStatus(reports[idx].id, pendingStatus);
+        currentReport = reports[idx];
+      }
+      closeConfirm();
+      renderReport(currentReport);
+      document.getElementById('reportStatus').style.transition = 'transform 0.3s';
+      document.getElementById('reportStatus').style.transform = 'scale(1.15)';
+      setTimeout(() => { document.getElementById('reportStatus').style.transform = 'scale(1)'; }, 250);
+    });
+
+    window.addEventListener('cityos:reports', () => {
+      const fresh = loadReport();
+      if (!fresh) return;
+      currentReport = fresh;
+      notFound.classList.remove('show');
+      mainContent.style.display = 'block';
+      renderReport(fresh);
+    });
+
+    (async function init() {
+      currentReport = loadReport();
+      if (!currentReport) { await CityNet.ready; currentReport = loadReport(); }   // جهاز جديد: ننتظر بلاغات الخادم قبل «غير موجود»
+      if (!currentReport) { notFound.classList.add('show'); return; }
+      mainContent.style.display = 'block';
+      renderReport(currentReport);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — CITY OS</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .page { max-width: 1300px; margin: 0 auto; padding: 28px 24px 60px; }
+    .page-title { font-size: 1.5rem; color: var(--navy); margin-bottom: 4px; }
+    .page-sub { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; }
+    .header-nav { display: flex; gap: 20px; align-items: center; font-size: 0.9rem; }
+    .header-nav a { color: rgba(255,255,255,0.7); transition: color 0.2s; }
+    .header-nav a:hover, .header-nav a.active { color: var(--cyan); }
+    .header-nav a.active { font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 2px 12px rgba(11,31,58,0.04); }
+    .kpi-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .kpi-value.warn { color: var(--orange); }
+    .kpi-value.ok   { color: var(--green); }
+    .kpi-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .main-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-head h3 { font-size: 1.05rem; color: var(--navy); }
+    .legend { display: flex; gap: 12px; font-size: 0.78rem; color: var(--text-muted); }
+    .legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; vertical-align: middle; }
+    .legend .l-new::before { background: var(--orange); }
+    .legend .l-progress::before { background: var(--cyan); }
+    .legend .l-closed::before { background: var(--green); }
+    .map { position: relative; height: 320px; border-radius: 10px; overflow: hidden; background: linear-gradient(rgba(11,31,58,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(11,31,58,0.04) 1px, transparent 1px), linear-gradient(135deg, #e8eff7, #f4f8fc); background-size: 28px 28px, 28px 28px, 100% 100%; }
+    #map { height: 360px; aspect-ratio: auto; background: #0a1c2b; background-image: none; border: 1px solid var(--border); }
+    #map svg { width: 100%; height: 100%; display: block; }
+    .dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(255,255,255,0.7); }
+    .dot.new { background: var(--orange); animation: blink 1.6s infinite; }
+    .dot.progress { background: var(--cyan); }
+    .dot.closed { background: var(--green); }
+    @keyframes blink { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,122,69,0.25); } 50% { box-shadow: 0 0 0 10px rgba(255,122,69,0); } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th { text-align: right; padding: 10px 8px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+    tbody td { padding: 12px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody tr:hover { background: var(--gray); cursor: pointer; }
+    tbody td.title-cell { white-space: normal; min-width: 180px; color: var(--navy); font-weight: 500; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filters select { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.88rem; color: var(--text); background: var(--white); cursor: pointer; }
+    .filters select:focus { outline: none; border-color: var(--cyan); }
+    .count-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; }
+    .ai-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .ai-grid { grid-template-columns: 1fr; } }
+    .ai-item { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.9rem; border-right: 4px solid var(--cyan); background: var(--gray); }
+    .ai-item.high { border-right-color: #e5484d; background: #fff1f1; }
+    .ai-item.med { border-right-color: var(--orange); background: #fff7f0; }
+    .sim-btn { background: var(--navy); color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; }
+    .sim-btn.on { background: #e5484d; }
+    .feed-line { font-size: 0.85rem; padding: 7px 0; border-bottom: 1px solid var(--border); color: var(--text); }
+    .ask-chip { background: var(--gray); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: .82rem; color: var(--navy); font-family: inherit; }
+    .ask-chip:hover { border-color: var(--cyan); }
+    .feed-line:first-child { color: var(--navy); font-weight: 600; }
+  </style>
+<link rel="stylesheet" href="css/maplibre-gl.css"/>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> CITY OS — لوحة التحكم</a>
+      <nav class="header-nav">
+        <a href="admin.html" class="active">لوحة التحكم</a>
+        <a href="analytics.html">التقارير</a>
+        <a href="field.htm">الميدان</a>
+        <a href="report.html">إرسال بلاغ</a>
+        <a href="index.html">الرئيسية</a>
+        <a href="dubai.html">شاهد خريطة دبي الحية</a>
+        <a href="#" id="resetDemo">إعادة ضبط العرض</a>
+        <a href="about.html">حول</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">مرحباً بك في لوحة التحكم 👋</h1>
+    <p class="page-sub" id="lastUpdate">آخر تحديث الآن</p>
+    <p class="page-sub" style="color:var(--orange);margin-top:-18px;">عرض تجريبي — جميع البيانات محاكاة</p>
+    <section class="kpis" id="kpis"></section>
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>خريطة البلاغات</h3>
+          <div class="legend">
+            <span class="l-new">الأولوية: 🔴 عالية</span><span class="l-progress">🟠 متوسطة</span><span class="l-closed">🟢 منخفضة</span>
+          </div>
+        </div>
+        <div class="map" id="map"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>آخر البلاغات</h3></div>
+        <div class="filters">
+          <select id="filterStatus">
+            <option value="">كل الحالات</option>
+            <option value="جديد">جديد</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="مغلق">مغلق</option>
+          </select>
+          <select id="filterDept">
+            <option value="">كل الأقسام</option>
+            <option value="النظافة">النظافة</option>
+            <option value="الإنارة">الإنارة</option>
+            <option value="الطرق">الطرق</option>
+            <option value="المياه">المياه</option>
+            <option value="الحدائق">الحدائق</option>
+          </select>
+        </div>
+        <div class="count-label" id="countLabel"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>البلاغ</th><th>القسم</th><th>الحالة</th><th>الأولوية</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ai-grid">
+      <div class="card">
+        <div class="card-head"><h3>🤖 توصيات الذكاء الاصطناعي</h3></div>
+        <div id="aiInsights"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>المحاكاة الحية</h3>
+          <button class="sim-btn" id="simBtn">▶ تشغيل</button>
+        </div>
+        <div id="simFeed"><div class="feed-line" style="color:var(--text-muted);">شغّل المحاكاة لتظهر بلاغات جديدة وتتقدم الحالات تلقائياً — وافتح المدينة 3D في تبويب آخر لرؤيتها حيّة.</div></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:24px;">
+      <div class="card-head"><h3>💬 اسأل المدينة</h3><span class="page-sub" style="margin:0;">مساعد Claude يحلل بلاغات المدينة الحالية</span></div>
+      <form id="askForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="askInput" maxlength="300" placeholder="مثال: أين أكثر المناطق ازدحاماً ببلاغات المياه؟" style="flex:1;min-width:240px;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.95rem;" />
+        <button class="sim-btn" type="submit">اسأل</button>
+      </form>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="ask-chip" type="button">ما أخطر المشكلات الآن؟</button>
+        <button class="ask-chip" type="button">أي منطقة تحتاج تدخلاً عاجلاً؟</button>
+        <button class="ask-chip" type="button">لخّص وضع المدينة في ٣ أسطر</button>
+      </div>
+      <div id="askAnswer" class="ai-item" style="display:none;white-space:pre-wrap;"></div>
+    </section>
+  </main>
+
+  <!-- هنا تم تعديل المسار ليقرأ من مجلد js -->
+  <script src="js/data.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/vendor/maplibre-gl.js"></script>
+  <script src="js/realmap.js"></script>
+  <script>
+    let allReports = loadReports();
+    function renderKPIs() {
+      const k = computeKPIs(allReports);
+      const kpis = [
+        { label: 'بلاغات مفتوحة', value: k.open, cls: 'warn', sub: 'تحتاج متابعة' },
+        { label: 'بلاغات مغلقة', value: k.closed, cls: 'ok', sub: 'تم إنجازها' },
+        { label: 'متوسط أيام الإغلاق', value: k.avgDays, cls: '', sub: 'يوم' },
+        { label: 'بلاغات عالية الأولوية', value: k.late, cls: 'warn', sub: 'تحتاج انتباه' }
+      ];
+      document.getElementById('kpis').innerHTML = kpis.map(x => `<div class="kpi"><div class="kpi-label">${x.label}</div><div class="kpi-value ${x.cls}">${x.value}</div><div class="kpi-sub">${x.sub}</div></div>`).join('');
+    }
+    function renderMap() {
+      // نفس خريطة المدينة ثلاثية الأبعاد؛ النقاط قابلة للنقر وتفتح البلاغ
+      if (!window.__rm) window.__rm = RealMap.mount(document.getElementById('map'), { reports: allReports, pitch: 50, onReport: id => { location.href = 'report-detail.html?id=' + encodeURIComponent(id); } });
+      else window.__rm.setReports(allReports);
+    }
+    function renderTable() {
+      const statusFilter = document.getElementById('filterStatus').value;
+      const deptFilter = document.getElementById('filterDept').value;
+      const filtered = latestFirst(allReports).filter(r => {
+        if (statusFilter && r.status !== statusFilter) return false;
+        if (deptFilter && r.dept !== deptFilter) return false;
+        return true;
+      });
+      document.getElementById('countLabel').textContent = `عرض ${filtered.length} من ${allReports.length} بلاغ`;
+      const tbody = document.getElementById('tableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">لا توجد بلاغات مطابقة</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr onclick="window.location.href='report-detail.html?id=${r.id}'">
+          <td style="color:var(--text-muted);font-size:0.82rem;">#${r.id}</td>
+          <td class="title-cell">${r.title}</td>
+          <td>${r.dept}</td>
+          <td>${statusBadge(r.status)}</td>
+          <td>${priorityBadge(r.priority)}</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('filterStatus').addEventListener('change', renderTable);
+    document.getElementById('filterDept').addEventListener('change', renderTable);
+    document.getElementById('lastUpdate').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('resetDemo').addEventListener('click', (e) => { e.preventDefault(); if (confirm('سيتم حذف البلاغات المضافة وإعادة البيانات الأصلية. متابعة؟')) resetDemo(); });
+    function renderInsights() {
+      const list = CityAI.insights(allReports);
+      document.getElementById('aiInsights').innerHTML = list.length
+        ? list.map(i => `<div class="ai-item ${i.level}">${i.text}</div>`).join('')
+        : '<div class="ai-item">لا توجد توصيات حالياً — الوضع مستقر.</div>';
+    }
+    function renderAll() { renderKPIs(); renderMap(); renderTable(); renderInsights(); }
+
+    let simTimer = null;
+    const simFeed = [];
+    document.getElementById('simBtn').addEventListener('click', () => {
+      const btn = document.getElementById('simBtn');
+      if (simTimer) { clearInterval(simTimer); simTimer = null; btn.textContent = '▶ تشغيل'; btn.classList.remove('on'); return; }
+      btn.textContent = '■ إيقاف'; btn.classList.add('on');
+      const tick = async () => {
+        allReports = loadReports();
+        const step = CityAI.simulateStep(allReports);
+        if (step.type === 'new') await CityNet.create(step.report);
+        else {
+          const r = allReports.find(x => x.id === step.id);
+          if (r) { r.status = step.status; if (step.status === 'مغلق') r.closedAt = new Date().toISOString(); saveReports(allReports); }
+          await CityNet.pushStatus(step.id, step.status);
+        }
+        allReports = loadReports();
+        const ev = step;
+        simFeed.unshift(new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' — ' + ev.text);
+        document.getElementById('simFeed').innerHTML = simFeed.slice(0, 6).map(t => `<div class="feed-line">${t}</div>`).join('');
+        renderAll();
+      };
+      tick(); simTimer = setInterval(tick, 4500);
+    });
+    window.addEventListener('storage', (e) => { if (e.key === 'reports') { allReports = loadReports(); renderAll(); } });
+    window.addEventListener('cityos:reports', () => { allReports = loadReports(); renderAll(); });
+
+    // ---- اسأل المدينة (Claude) ----
+    async function askCity(q) {
+      q = (q || '').trim(); if (!q) return;
+      const box = document.getElementById('askAnswer');
+      box.textContent = '… جارٍ التحليل'; box.style.display = 'block';
+      const r = await CityNet.ask(q);
+      box.textContent = r.ok ? r.answer : '⚠️ ' + r.error + (r.error.includes('غير مضبوط') ? ' — شغّل الخادم بمفتاح API.' : '');
+    }
+    document.getElementById('askForm').addEventListener('submit', (e) => { e.preventDefault(); askCity(document.getElementById('askInput').value); });
+    document.querySelectorAll('.ask-chip').forEach(b => b.addEventListener('click', () => { document.getElementById('askInput').value = b.textContent; askCity(b.textContent); }));
+    renderAll();
+  </script>
+</body>
+</html>
